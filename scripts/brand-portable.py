@@ -259,7 +259,7 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
         updated = updated.replace("ONLYOFFICE Desktop Editors", brand)
         updated = updated.replace("Ascensio System SIA", contact)
         if "</head>" in updated.lower():
-            updated = re.sub(r"</head>", injection + "\n</head>", updated, count=1, flags=re.IGNORECASE)
+            updated = re.sub(r"</head>", lambda _: injection + "\n</head>", updated, count=1, flags=re.IGNORECASE)
         if updated != raw:
             f.write_text(updated, encoding="utf-8")
             html_patched += 1
