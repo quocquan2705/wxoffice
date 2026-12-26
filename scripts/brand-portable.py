@@ -207,11 +207,54 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
 """
 
 
+def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
+    """In-place same-byte-length replacement of the top-left 85x20 ONLYOFFICE tab SVGs in editors.exe."""
+    exe = app_root / "editors.exe"
+    if not exe.exists():
+        return 0
+    data = bytearray(exe.read_bytes())
+    patched = 0
+
+    for m in re.finditer(rb'<svg[^>]{0,160}viewBox="0 0 85 20"[^>]*>.*?</svg>', data, re.DOTALL):
+        orig = m.group(0)
+        is_dark = b'fill="#fff"' in orig or b'fill="#FFF"' in orig
+        text_fill = "#F8FAFC" if is_dark else "#1E293B"
+        # Crisp blue W + pink X + Office wordmark fitting 85x20 cleanly
+        suffix = brand[2:] if brand.upper().startswith("WX") else brand
+        if brand.upper().startswith("WX"):
+            new_svg = (
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="85" height="20" viewBox="0 0 85 20">'
+                f'<text x="2" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="900" fill="#3B82F6">W</text>'
+                f'<text x="16" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="900" fill="#EC4899">X</text>'
+                f'<text x="27" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="700" fill="{text_fill}">{suffix}</text>'
+                f'</svg>'
+            ).encode("utf-8")
+        else:
+            new_svg = (
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="85" height="20" viewBox="0 0 85 20">'
+                f'<text x="4" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="800" fill="{text_fill}">{brand}</text>'
+                f'</svg>'
+            ).encode("utf-8")
+
+        if len(new_svg) <= len(orig):
+            # Pad with spaces before </svg> to keep exact binary length & Qt resource offsets intact
+            pad = len(orig) - len(new_svg)
+            padded = new_svg[:-6] + (b" " * pad) + b"</svg>"
+            assert len(padded) == len(orig)
+            data[m.start():m.end()] = padded
+            patched += 1
+
+    if patched:
+        exe.write_bytes(data)
+    return patched
+
+
 def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: str, branding_dir: pathlib.Path) -> pathlib.Path:
     app_root = find_app_root(stage_dir)
     json_patched = 0
     html_patched = 0
     logo_patched = 0
+    exe_svg_patched = patch_editors_exe_logos(app_root, brand)
 
     logo_png = branding_dir / "wxoffice-logo.png"
     logo_svg = branding_dir / "wxoffice-logo.svg"
@@ -287,7 +330,7 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
 
     print(
         f"Deep-branded {app_root} -> '{brand}' / '{contact}': "
-        f"{json_patched} JSON locales, {html_patched} HTML, {logo_patched} logos updated."
+        f"{json_patched} JSON locales, {html_patched} HTML, {logo_patched} logos, {exe_svg_patched} EXE tab SVGs updated."
     )
     return app_root
 
