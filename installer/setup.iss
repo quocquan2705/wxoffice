@@ -24,6 +24,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 OutputDir=..\dist
 OutputBaseFilename={#MyAppName}-Setup-x64
+SetupIconFile=..\branding\wxoffice.ico
 Compression=lzma2/fast
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -38,10 +39,11 @@ Name: "desktopicon"; Description: "Create a Desktop shortcut"; GroupDescription:
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\branding\wxoffice.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; Tasks: desktopicon
+Name: "{group}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename: "{app}\wxoffice.ico"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename: "{app}\wxoffice.ico"; Tasks: desktopicon
 
 [Registry]
 ; Pre-configure default Author Name and Vietnamese UI language for the user

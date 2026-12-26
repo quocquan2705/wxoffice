@@ -18,10 +18,14 @@ for token in ("DesktopEditors_x64.zip", "brand-portable.py", "setup.iss", "uploa
 with tempfile.TemporaryDirectory() as tmp:
     t = pathlib.Path(tmp)
     sub = t / "DesktopEditors"
-    (sub / "editors" / "web-apps").mkdir(parents=True)
+    (sub / "editors" / "web-apps" / "locale").mkdir(parents=True)
     (sub / "DesktopEditors.exe").write_bytes(b"MZ")
     html = sub / "editors" / "web-apps" / "index.html"
     html.write_text("<title>ONLYOFFICE</title><h1>ONLYOFFICE Desktop Editors</h1>", encoding="utf-8")
+    loc = sub / "editors" / "web-apps" / "locale" / "vi.json"
+    loc.write_text('{"appTitle": "ONLYOFFICE Desktop Editors", "vendor": "Ascensio System SIA", "short": "ONLYOFFICE"}', encoding="utf-8")
+    logo = sub / "editors" / "web-apps" / "logo.svg"
+    logo.write_text("<svg>old</svg>", encoding="utf-8")
     out_file = t / "root.txt"
 
     subprocess.run(
@@ -31,6 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "--stage", str(t),
             "--brand", "WXOffice",
             "--author", "quocquan2705",
+            "--branding-dir", str(ROOT / "branding"),
             "--out-path-file", str(out_file),
         ],
         check=True,
@@ -40,5 +45,8 @@ with tempfile.TemporaryDirectory() as tmp:
     patched = html.read_text(encoding="utf-8")
     assert "<title>WXOffice</title>" in patched
     assert "<h1>WXOffice</h1>" in patched
+    loc_data = loc.read_text(encoding="utf-8")
+    assert "ONLYOFFICE" not in loc_data and "Ascensio" not in loc_data and "WXOffice" in loc_data and "quocquan2705" in loc_data
+    assert "WXOffice" in logo.read_text(encoding="utf-8")
 
 print("ALL WXOFFICE BUILDER TESTS PASSED")

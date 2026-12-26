@@ -38,7 +38,7 @@ jobs:
           curl.exe -L --retry 3 -o DesktopEditors_x64.zip $asset.browser_download_url
           7z x DesktopEditors_x64.zip -ostage -y | Out-Null
 
-      - name: Apply WXOffice branding & author metadata
+      - name: Apply WXOffice deep branding, logo & EXE icon/metadata
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -46,7 +46,19 @@ jobs:
             --stage stage `
             --brand "${{ inputs.brand_name }}" `
             --author "${{ inputs.author_name }}" `
+            --branding-dir builder\branding `
             --out-path-file app_root.txt
+
+          # Patch DesktopEditors.exe icon & Windows PE version metadata (Task Manager / Properties / Taskbar)
+          $srcDir = (Get-Content app_root.txt -Raw).Trim()
+          $exePath = Join-Path $srcDir "DesktopEditors.exe"
+          curl.exe -L --retry 3 -o rcedit.exe "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
+          & .\rcedit.exe $exePath `
+            --set-icon "builder\branding\wxoffice.ico" `
+            --set-version-string "ProductName" "${{ inputs.brand_name }}" `
+            --set-version-string "FileDescription" "${{ inputs.brand_name }}" `
+            --set-version-string "CompanyName" "${{ inputs.author_name }}" `
+            --set-version-string "LegalCopyright" "Copyright (C) 2026 ${{ inputs.author_name }}"
 
       - name: Build single offline installer (.exe) with Inno Setup
         shell: pwsh
