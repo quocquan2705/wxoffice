@@ -332,7 +332,7 @@ def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
                 patched += 1
         pos = i + 8
 
-    # 3. Patch standalone UTF-16LE window title "ONLYOFFICE\x00" (not registry paths)
+    # 3. Patch standalone UTF-16LE & ASCII display title "ONLYOFFICE" (never touching Registry org name)
     win_needle = b"\x00\x00" + "ONLYOFFICE".encode("utf-16le") + b"\x00\x00"
     repl_title = brand[:10].encode("utf-16le")
     repl_padded = b"\x00\x00" + repl_title + b"\x00" * (20 - len(repl_title)) + b"\x00\x00"
@@ -342,11 +342,18 @@ def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
         if i == -1:
             break
         ctx = data[max(0, i - 24):i + 48]
-        # Skip registry paths & VersionInfo keys
         if b"S\x00O\x00F\x00T\x00W\x00A\x00R\x00E\x00" not in ctx and b"ProductName" not in ctx:
             data[i:i + len(win_needle)] = repl_padded
             patched += 1
         pos = i + 2
+
+    ascii_needle = b"ONLYOFFICE\x00\x00ver."
+    ascii_brand = brand.encode("ascii", "ignore")[:10]
+    ascii_repl = ascii_brand + b"\x00" * (10 - len(ascii_brand)) + b"\x00\x00ver."
+    i = data.find(ascii_needle)
+    if i != -1:
+        data[i:i + len(ascii_needle)] = ascii_repl
+        patched += 1
 
     if patched:
         exe.write_bytes(data)
