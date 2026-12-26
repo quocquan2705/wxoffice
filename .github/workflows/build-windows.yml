@@ -10,84 +10,52 @@ on:
       author_name:
         description: "Tên tác giả mặc định ghi vào mọi file .docx/.xlsx/.pptx"
         required: true
-        default: "Tên Của Bạn"
+        default: "quocquan2705"
       app_version:
         description: "Phiên bản bộ cài"
         required: false
         default: "1.0.0"
-      onlyoffice_branch:
-        description: "Nhánh mã nguồn ONLYOFFICE (mặc định: master)"
-        required: false
-        default: "master"
 
 jobs:
   build-windows-exe:
     runs-on: windows-latest
-    timeout-minutes: 360
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout this builder repository
+      - name: Checkout WXOffice builder
         uses: actions/checkout@v4
         with:
           path: builder
 
-      - name: Free disk space on Windows runner
+      - name: Download latest ONLYOFFICE Desktop Editors (x64 Portable)
         shell: pwsh
         run: |
-          # Remove large unused SDKs on GitHub windows-latest runner to free ~25GB+ for C++ build
-          $paths = @("C:\Android", "C:\ProgramData\Microsoft\AndroidNDK", "C:\ghcup", "C:\Strawberry", "C:\tools\ruby*")
-          foreach ($p in $paths) {
-            if (Test-Path $p) { Remove-Item -Recurse -Force $p -ErrorAction SilentlyContinue }
-          }
-          Get-PSDrive C
+          $ErrorActionPreference = "Stop"
+          $rel = Invoke-RestMethod "https://api.github.com/repos/ONLYOFFICE/DesktopEditors/releases/latest"
+          $asset = $rel.assets | Where-Object { $_.name -eq "DesktopEditors_x64.zip" } | Select-Object -First 1
+          if (-not $asset) { throw "DesktopEditors_x64.zip not found in latest release" }
+          Write-Host "Downloading $($rel.tag_name): $($asset.browser_download_url)"
+          curl.exe -L --retry 3 -o DesktopEditors_x64.zip $asset.browser_download_url
+          7z x DesktopEditors_x64.zip -ostage -y | Out-Null
 
-      - name: Set up Python & Node.js
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "18"
-
-      - name: Install Qt 5.15 (MSVC 2019 64-bit)
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: "5.15.2"
-          arch: "win64_msvc2019_64"
-          modules: "qtwebengine"
-
-      - name: Clone ONLYOFFICE build_tools & desktop-apps
-        shell: cmd
-        run: |
-          git clone --depth 1 --branch ${{ inputs.onlyoffice_branch }} https://github.com/ONLYOFFICE/build_tools.git build_tools
-          git clone --depth 1 --branch ${{ inputs.onlyoffice_branch }} https://github.com/ONLYOFFICE/desktop-apps.git desktop-apps
-
-      - name: Configure ONLYOFFICE Desktop build (win_64) & apply branding
-        shell: cmd
-        run: |
-          cd build_tools
-          python configure.py --module desktop --platform win_64 --branch ${{ inputs.onlyoffice_branch }} --update 1 --update-light 1 --qt-dir "%Qt5_DIR%\.."
-          cd ..
-          python builder\scripts\apply-branding.py ^
-            --root . ^
-            --config builder\branding\config.json ^
-            --brand "${{ inputs.brand_name }}" ^
-            --author "${{ inputs.author_name }}" ^
-            --version "${{ inputs.app_version }}"
-
-      - name: Compile ONLYOFFICE Desktop Editors (C++ / Qt)
-        shell: cmd
-        run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          cd build_tools
-          python make.py
-
-      - name: Package single Windows Installer (.exe) with Inno Setup
+      - name: Apply WXOffice branding & author metadata
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
+          python builder\scripts\brand-portable.py `
+            --stage stage `
+            --brand "${{ inputs.brand_name }}" `
+            --author "${{ inputs.author_name }}" `
+            --out-path-file app_root.txt
+
+      - name: Build single offline installer (.exe) with Inno Setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y }
-          $srcDir = (Resolve-Path "build_tools\out\win_64\onlyoffice\desktopeditors").Path
+          $srcDir = (Get-Content app_root.txt -Raw).Trim()
+          Write-Host "Packaging from: $srcDir"
           & $iscc `
             "/DMyAppName=${{ inputs.brand_name }}" `
             "/DMyAppPublisher=${{ inputs.author_name }}" `
@@ -95,8 +63,9 @@ jobs:
             "/DMyAppVersion=${{ inputs.app_version }}" `
             "/DSourceDir=$srcDir" `
             "builder\installer\setup.iss"
+          Get-ChildItem builder\dist\*.exe
 
-      - name: Upload Windows .exe Installer Artifact
+      - name: Upload WXOffice-Setup-x64.exe Artifact
         uses: actions/upload-artifact@v4
         with:
           name: wxoffice-win64-exe
