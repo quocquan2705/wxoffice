@@ -347,13 +347,16 @@ def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
             patched += 1
         pos = i + 2
 
-    ascii_needle = b"ONLYOFFICE\x00\x00ver."
-    ascii_brand = brand.encode("ascii", "ignore")[:10]
-    ascii_repl = ascii_brand + b"\x00" * (10 - len(ascii_brand)) + b"\x00\x00ver."
-    i = data.find(ascii_needle)
-    if i != -1:
-        data[i:i + len(ascii_needle)] = ascii_repl
-        patched += 1
+    for ascii_needle, prefix, suffix in [
+        (b"ONLYOFFICE\x00\x00ver.", b"", b"\x00\x00ver."),
+        (b"DesktopEditors\x00\x00ONLYOFFICE\x00", b"DesktopEditors\x00\x00", b"\x00"),
+    ]:
+        ascii_brand = brand.encode("ascii", "ignore")[:10]
+        ascii_repl = prefix + ascii_brand + b"\x00" * (10 - len(ascii_brand)) + suffix
+        i = data.find(ascii_needle)
+        if i != -1:
+            data[i:i + len(ascii_needle)] = ascii_repl
+            patched += 1
 
     if patched:
         exe.write_bytes(data)

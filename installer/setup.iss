@@ -46,7 +46,10 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename: "{app}\wxoffice.ico"; Tasks: desktopicon
 
 [Registry]
-; Pre-configure default Author Name, Vietnamese UI, and Modern Dark Mode theme
+; Pre-configure default Author Name, Vietnamese UI, and Modern Dark Mode theme (both WXOffice & legacy org keys)
+Root: HKCU; Subkey: "Software\WXOffice\DesktopEditors"; ValueType: string; ValueName: "UserName"; ValueData: "{#MyAppAuthor}"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\WXOffice\DesktopEditors"; ValueType: string; ValueName: "UIlang"; ValueData: "vi-VN"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\WXOffice\DesktopEditors"; ValueType: string; ValueName: "UITheme"; ValueData: "theme-dark"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "UserName"; ValueData: "{#MyAppAuthor}"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "UIlang"; ValueData: "vi-VN"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "UITheme"; ValueData: "theme-dark"; Flags: uninsdeletevalue
