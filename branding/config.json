@@ -6,5 +6,5 @@
   "copyright": "Copyright (C) 2026 WXOffice",
   "version": "1.0.0",
   "defaultLang": "vi-VN",
-  "onlyofficeBranch": "v8.3.3"
+  "onlyofficeBranch": "master"
 }

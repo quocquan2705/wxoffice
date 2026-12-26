@@ -16,9 +16,9 @@ on:
         required: false
         default: "1.0.0"
       onlyoffice_branch:
-        description: "Nhánh/Tag mã nguồn ONLYOFFICE (VD: v8.3.3 hoặc master)"
+        description: "Nhánh mã nguồn ONLYOFFICE (mặc định: master)"
         required: false
-        default: "v8.3.3"
+        default: "master"
 
 jobs:
   build-windows-exe:
@@ -56,22 +56,17 @@ jobs:
           arch: "win64_msvc2019_64"
           modules: "qtwebengine"
 
-      - name: Clone ONLYOFFICE build_tools
+      - name: Clone ONLYOFFICE build_tools & desktop-apps
         shell: cmd
         run: |
           git clone --depth 1 --branch ${{ inputs.onlyoffice_branch }} https://github.com/ONLYOFFICE/build_tools.git build_tools
+          git clone --depth 1 --branch ${{ inputs.onlyoffice_branch }} https://github.com/ONLYOFFICE/desktop-apps.git desktop-apps
 
-      - name: Configure ONLYOFFICE Desktop build (win_64)
+      - name: Configure ONLYOFFICE Desktop build (win_64) & apply branding
         shell: cmd
         run: |
           cd build_tools
-          python configure.py --module desktop --platform win_64 --branch ${{ inputs.onlyoffice_branch }} --qt-dir "%Qt5_DIR%\..\.."
-
-      - name: Fetch source repositories & apply custom branding
-        shell: cmd
-        run: |
-          cd build_tools
-          python make.py --fetch-only || echo "Continuing to patch available repos..."
+          python configure.py --module desktop --platform win_64 --branch ${{ inputs.onlyoffice_branch }} --update 1 --update-light 1 --qt-dir "%Qt5_DIR%\.."
           cd ..
           python builder\scripts\apply-branding.py ^
             --root . ^
