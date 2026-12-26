@@ -10,7 +10,11 @@ on:
       author_name:
         description: "Tên tác giả mặc định ghi vào mọi file .docx/.xlsx/.pptx"
         required: true
-        default: "quocquan2705"
+        default: "QuoccQuann"
+      contact_info:
+        description: "Thông tin liên hệ tác giả hiển thị trong ứng dụng"
+        required: false
+        default: "QuoccQuann • Zalo: 0773028365"
       app_version:
         description: "Phiên bản bộ cài"
         required: false
@@ -46,6 +50,7 @@ jobs:
             --stage stage `
             --brand "${{ inputs.brand_name }}" `
             --author "${{ inputs.author_name }}" `
+            --contact "${{ inputs.contact_info }}" `
             --branding-dir builder\branding `
             --out-path-file app_root.txt
 
@@ -57,8 +62,8 @@ jobs:
             --set-icon "builder\branding\wxoffice.ico" `
             --set-version-string "ProductName" "${{ inputs.brand_name }}" `
             --set-version-string "FileDescription" "${{ inputs.brand_name }}" `
-            --set-version-string "CompanyName" "${{ inputs.author_name }}" `
-            --set-version-string "LegalCopyright" "Copyright (C) 2026 ${{ inputs.author_name }}"
+            --set-version-string "CompanyName" "${{ inputs.contact_info }}" `
+            --set-version-string "LegalCopyright" "Copyright (C) 2026 ${{ inputs.contact_info }}"
 
       - name: Build single offline installer (.exe) with Inno Setup
         shell: pwsh

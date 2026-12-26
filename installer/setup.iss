@@ -3,10 +3,10 @@
   #define MyAppName "WXOffice"
 #endif
 #ifndef MyAppPublisher
-  #define MyAppPublisher "WXOffice"
+  #define MyAppPublisher "QuoccQuann (Zalo: 0773028365)"
 #endif
 #ifndef MyAppAuthor
-  #define MyAppAuthor "Personal"
+  #define MyAppAuthor "QuoccQuann"
 #endif
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
@@ -46,9 +46,10 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename: "{app}\wxoffice.ico"; Tasks: desktopicon
 
 [Registry]
-; Pre-configure default Author Name and Vietnamese UI language for the user
+; Pre-configure default Author Name, Vietnamese UI, and Modern Dark Mode theme
 Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "UserName"; ValueData: "{#MyAppAuthor}"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "UIlang"; ValueData: "vi-VN"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "UITheme"; ValueData: "theme-dark"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\DesktopEditors.exe"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent

@@ -1,10 +1,11 @@
 {
   "brandName": "WXOffice",
   "shortName": "WXOffice",
-  "authorName": "Tên Của Bạn",
-  "companyName": "WXOffice",
-  "copyright": "Copyright (C) 2026 WXOffice",
+  "authorName": "QuoccQuann",
+  "companyName": "QuoccQuann",
+  "contact": "QuoccQuann • Zalo: 0773028365",
+  "copyright": "Copyright (C) 2026 QuoccQuann • Zalo: 0773028365",
   "version": "1.0.0",
   "defaultLang": "vi-VN",
-  "onlyofficeBranch": "master"
+  "defaultTheme": "theme-dark"
 }
