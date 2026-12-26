@@ -11,6 +11,8 @@ import json
 import pathlib
 import re
 import shutil
+import struct
+import zlib
 
 
 def find_app_root(stage_dir: pathlib.Path) -> pathlib.Path:
@@ -207,19 +209,87 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
 """
 
 
+# Tiny 5x7 crisp bitmap font for generating ultra-compact (<450B) indexed PNGs matching exact Qt resource sizes
+_FONT5X7 = {
+    "W": ["10001","10001","10001","10101","10101","11011","10001"],
+    "X": ["10001","10001","01010","00100","01010","10001","10001"],
+    "O": ["01110","10001","10001","10001","10001","10001","01110"],
+    "F": ["11111","10000","10000","11110","10000","10000","10000"],
+    "I": ["01110","00100","00100","00100","00100","00100","01110"],
+    "C": ["01110","10001","10000","10000","10000","10001","01110"],
+    "E": ["11111","10000","10000","11110","10000","10000","11111"],
+    " ": ["00000","00000","00000","00000","00000","00000","00000"],
+}
+
+
+def make_compact_wx_png(w: int, h: int, dark_bg: bool, target_len: int) -> bytes | None:
+    """Create a crisp 4-color transparent indexed PNG ('WXOFFICE' with blue W, pink X) padded to target_len."""
+    # Palette: 0=transparent, 1=blue W (#3B82F6), 2=pink X (#EC4899), 3=text (#F8FAFC on dark / #1E293B on light)
+    txt_rgb = (248, 250, 252) if dark_bg else (30, 41, 59)
+    plte = bytes([0, 0, 0, 59, 130, 246, 236, 72, 153, *txt_rgb])
+    trns = bytes([0, 255, 255, 255])
+
+    grid = [bytearray(w) for _ in range(h)]
+    text = "WXOFFICE"
+    scale = max(1, min(w // 52, h // 10))
+    char_w = 5 * scale
+    gap = max(1, scale)
+    total_w = len(text) * char_w + (len(text) - 1) * gap
+    start_x = max(1, (w - total_w) // 2)
+    start_y = max(1, (h - 7 * scale) // 2)
+
+    for idx, ch in enumerate(text):
+        glyph = _FONT5X7.get(ch, _FONT5X7[" "])
+        col_idx = 1 if idx == 0 else (2 if idx == 1 else 3)
+        ox = start_x + idx * (char_w + gap)
+        for gy, row in enumerate(glyph):
+            for gx, bit in enumerate(row):
+                if bit == "1":
+                    for dy in range(scale):
+                        for dx in range(scale):
+                            py, px = start_y + gy * scale + dy, ox + gx * scale + dx
+                            if 0 <= py < h and 0 <= px < w:
+                                grid[py][px] = col_idx
+
+    raw = b"".join(b"\x00" + bytes(r) for r in grid)
+
+    def chunk(tag: bytes, payload: bytes) -> bytes:
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+
+    ihdr = chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 3, 0, 0, 0))
+    plte_c = chunk(b"PLTE", plte)
+    trns_c = chunk(b"tRNS", trns)
+    idat = chunk(b"IDAT", zlib.compress(raw, 9))
+    iend = chunk(b"IEND", b"")
+    base_png = b"\x89PNG\r\n\x1a\n" + ihdr + plte_c + trns_c + idat + iend
+
+    if len(base_png) > target_len:
+        return None
+    if len(base_png) == target_len:
+        return base_png
+    pad_needed = target_len - len(base_png)
+    if pad_needed >= 12:
+        # Insert valid harmless tEXt chunk of exact padding length before IEND
+        txt_chunk = chunk(b"tEXt", b"wx\x00" + b" " * (pad_needed - 15)) if pad_needed >= 15 else b""
+        if txt_chunk:
+            return base_png[:-12] + txt_chunk + iend
+    # Trailing zero-padding after IEND is ignored by libpng/Qt
+    return base_png + b"\x00" * pad_needed
+
+
 def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
-    """In-place same-byte-length replacement of the top-left 85x20 ONLYOFFICE tab SVGs in editors.exe."""
+    """In-place same-byte-length replacement of ONLYOFFICE tab SVGs, high-DPI tab PNGs, and window title in editors.exe."""
     exe = app_root / "editors.exe"
     if not exe.exists():
         return 0
     data = bytearray(exe.read_bytes())
     patched = 0
 
+    # 1. Patch 85x20 SVG tab logos
     for m in re.finditer(rb'<svg[^>]{0,160}viewBox="0 0 85 20"[^>]*>.*?</svg>', data, re.DOTALL):
         orig = m.group(0)
         is_dark = b'fill="#fff"' in orig or b'fill="#FFF"' in orig
         text_fill = "#F8FAFC" if is_dark else "#1E293B"
-        # Crisp blue W + pink X + Office wordmark fitting 85x20 cleanly
         suffix = brand[2:] if brand.upper().startswith("WX") else brand
         if brand.upper().startswith("WX"):
             new_svg = (
@@ -235,14 +305,48 @@ def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
                 f'<text x="4" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="800" fill="{text_fill}">{brand}</text>'
                 f'</svg>'
             ).encode("utf-8")
-
         if len(new_svg) <= len(orig):
-            # Pad with spaces before </svg> to keep exact binary length & Qt resource offsets intact
             pad = len(orig) - len(new_svg)
-            padded = new_svg[:-6] + (b" " * pad) + b"</svg>"
-            assert len(padded) == len(orig)
-            data[m.start():m.end()] = padded
+            data[m.start():m.end()] = new_svg[:-6] + (b" " * pad) + b"</svg>"
             patched += 1
+
+    # 2. Patch high-DPI tab logo PNGs (85x20, 106x25, 128x30, 149x35)
+    tab_dims = {(85, 20), (106, 25), (128, 30), (149, 35)}
+    sig = b"\x89PNG\r\n\x1a\n"
+    pos = 0
+    seen_dims = {}
+    while True:
+        i = data.find(sig, pos)
+        if i == -1:
+            break
+        w, h = struct.unpack(">II", data[i + 16:i + 24])
+        iend = data.find(b"IEND", i)
+        if iend != -1 and (w, h) in tab_dims:
+            end = iend + 8
+            orig_len = end - i
+            seen_dims[(w, h)] = seen_dims.get((w, h), 0) + 1
+            # Use bright white text on all tab PNGs since WXOffice defaults to Dark Mode
+            repl = make_compact_wx_png(w, h, dark_bg=True, target_len=orig_len)
+            if repl and len(repl) == orig_len:
+                data[i:end] = repl
+                patched += 1
+        pos = i + 8
+
+    # 3. Patch standalone UTF-16LE window title "ONLYOFFICE\x00" (not registry paths)
+    win_needle = b"\x00\x00" + "ONLYOFFICE".encode("utf-16le") + b"\x00\x00"
+    repl_title = brand[:10].encode("utf-16le")
+    repl_padded = b"\x00\x00" + repl_title + b"\x00" * (20 - len(repl_title)) + b"\x00\x00"
+    pos = 0
+    while True:
+        i = data.find(win_needle, pos)
+        if i == -1:
+            break
+        ctx = data[max(0, i - 24):i + 48]
+        # Skip registry paths & VersionInfo keys
+        if b"S\x00O\x00F\x00T\x00W\x00A\x00R\x00E\x00" not in ctx and b"ProductName" not in ctx:
+            data[i:i + len(win_needle)] = repl_padded
+            patched += 1
+        pos = i + 2
 
     if patched:
         exe.write_bytes(data)

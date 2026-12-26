@@ -54,16 +54,20 @@ jobs:
             --branding-dir builder\branding `
             --out-path-file app_root.txt
 
-          # Patch DesktopEditors.exe icon & Windows PE version metadata (Task Manager / Properties / Taskbar)
+          # Patch BOTH DesktopEditors.exe AND editors.exe icon & Windows PE version metadata (Taskbar / Task Manager / Properties)
           $srcDir = (Get-Content app_root.txt -Raw).Trim()
-          $exePath = Join-Path $srcDir "DesktopEditors.exe"
           curl.exe -L --retry 3 -o rcedit.exe "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
-          & .\rcedit.exe $exePath `
-            --set-icon "builder\branding\wxoffice.ico" `
-            --set-version-string "ProductName" "${{ inputs.brand_name }}" `
-            --set-version-string "FileDescription" "${{ inputs.brand_name }}" `
-            --set-version-string "CompanyName" "${{ inputs.contact_info }}" `
-            --set-version-string "LegalCopyright" "Copyright (C) 2026 ${{ inputs.contact_info }}"
+          foreach ($exeName in @("DesktopEditors.exe", "editors.exe")) {
+            $exePath = Join-Path $srcDir $exeName
+            if (Test-Path $exePath) {
+              & .\rcedit.exe $exePath `
+                --set-icon "builder\branding\wxoffice.ico" `
+                --set-version-string "ProductName" "${{ inputs.brand_name }}" `
+                --set-version-string "FileDescription" "${{ inputs.brand_name }}" `
+                --set-version-string "CompanyName" "${{ inputs.contact_info }}" `
+                --set-version-string "LegalCopyright" "Copyright (C) 2026 ${{ inputs.contact_info }}"
+            }
+          }
 
       - name: Build single offline installer (.exe) with Inno Setup
         shell: pwsh
