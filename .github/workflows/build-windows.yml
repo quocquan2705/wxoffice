@@ -1,0 +1,109 @@
+name: Build WXOffice Desktop (.exe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      brand_name:
+        description: "Tên bộ Office của bạn"
+        required: true
+        default: "WXOffice"
+      author_name:
+        description: "Tên tác giả mặc định ghi vào mọi file .docx/.xlsx/.pptx"
+        required: true
+        default: "Tên Của Bạn"
+      app_version:
+        description: "Phiên bản bộ cài"
+        required: false
+        default: "1.0.0"
+      onlyoffice_branch:
+        description: "Nhánh/Tag mã nguồn ONLYOFFICE (VD: v8.3.3 hoặc master)"
+        required: false
+        default: "v8.3.3"
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout this builder repository
+        uses: actions/checkout@v4
+        with:
+          path: builder
+
+      - name: Free disk space on Windows runner
+        shell: pwsh
+        run: |
+          # Remove large unused SDKs on GitHub windows-latest runner to free ~25GB+ for C++ build
+          $paths = @("C:\Android", "C:\ProgramData\Microsoft\AndroidNDK", "C:\ghcup", "C:\Strawberry", "C:\tools\ruby*")
+          foreach ($p in $paths) {
+            if (Test-Path $p) { Remove-Item -Recurse -Force $p -ErrorAction SilentlyContinue }
+          }
+          Get-PSDrive C
+
+      - name: Set up Python & Node.js
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install Qt 5.15 (MSVC 2019 64-bit)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          arch: "win64_msvc2019_64"
+          modules: "qtwebengine"
+
+      - name: Clone ONLYOFFICE build_tools
+        shell: cmd
+        run: |
+          git clone --depth 1 --branch ${{ inputs.onlyoffice_branch }} https://github.com/ONLYOFFICE/build_tools.git build_tools
+
+      - name: Configure ONLYOFFICE Desktop build (win_64)
+        shell: cmd
+        run: |
+          cd build_tools
+          python configure.py --module desktop --platform win_64 --branch ${{ inputs.onlyoffice_branch }} --qt-dir "%Qt5_DIR%\..\.."
+
+      - name: Fetch source repositories & apply custom branding
+        shell: cmd
+        run: |
+          cd build_tools
+          python make.py --fetch-only || echo "Continuing to patch available repos..."
+          cd ..
+          python builder\scripts\apply-branding.py ^
+            --root . ^
+            --config builder\branding\config.json ^
+            --brand "${{ inputs.brand_name }}" ^
+            --author "${{ inputs.author_name }}" ^
+            --version "${{ inputs.app_version }}"
+
+      - name: Compile ONLYOFFICE Desktop Editors (C++ / Qt)
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cd build_tools
+          python make.py
+
+      - name: Package single Windows Installer (.exe) with Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y }
+          $srcDir = (Resolve-Path "build_tools\out\win_64\onlyoffice\desktopeditors").Path
+          & $iscc `
+            "/DMyAppName=${{ inputs.brand_name }}" `
+            "/DMyAppPublisher=${{ inputs.author_name }}" `
+            "/DMyAppAuthor=${{ inputs.author_name }}" `
+            "/DMyAppVersion=${{ inputs.app_version }}" `
+            "/DSourceDir=$srcDir" `
+            "builder\installer\setup.iss"
+
+      - name: Upload Windows .exe Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wxoffice-win64-exe
+          path: builder/dist/*.exe
+          retention-days: 30
