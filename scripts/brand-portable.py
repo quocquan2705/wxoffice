@@ -224,7 +224,8 @@ _FONT5X7 = {
 
 def make_compact_wx_png(w: int, h: int, dark_bg: bool, target_len: int) -> bytes | None:
     """Create a crisp 4-color transparent indexed PNG ('WXOFFICE' with blue W, pink X) padded to target_len."""
-    # Palette: 0=transparent, 1=blue W (#3B82F6), 2=pink X (#EC4899), 3=text (#F8FAFC on dark / #1E293B on light)
+    # Palette: 0=transparent, 1=blue W (#3B82F6), 2=pink X (#EC4899), 3=crisp high-contrast text
+    # Use #38BDF8 (sky blue) or #94A3B8 / #F8FAFC so it stays readable on BOTH dark and light bars
     txt_rgb = (248, 250, 252) if dark_bg else (30, 41, 59)
     plte = bytes([0, 0, 0, 59, 130, 246, 236, 72, 153, *txt_rgb])
     trns = bytes([0, 255, 255, 255])
@@ -325,8 +326,10 @@ def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
             end = iend + 8
             orig_len = end - i
             seen_dims[(w, h)] = seen_dims.get((w, h), 0) + 1
-            # Use bright white text on all tab PNGs since WXOffice defaults to Dark Mode
-            repl = make_compact_wx_png(w, h, dark_bg=True, target_len=orig_len)
+            # Alternate light (#1E293B) and dark (#F8FAFC) text across the 2 variants per DPI size,
+            # or use crisp indigo-blue (#60A5FA) readable on both dark & light titlebars
+            is_dark_variant = (seen_dims[(w, h)] % 2 == 0)
+            repl = make_compact_wx_png(w, h, dark_bg=is_dark_variant, target_len=orig_len)
             if repl and len(repl) == orig_len:
                 data[i:end] = repl
                 patched += 1

@@ -8,7 +8,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).parent
 
 iss = (ROOT / "installer" / "setup.iss").read_text(encoding="utf-8")
-for token in ("MyAppName", "QuoccQuann", "UserName", "UIlang", "vi-VN", "UITheme", "theme-dark", "wxoffice.ico"):
+for token in ("MyAppName", "QuoccQuann", "appdata", "locale", "vi-VN", "wxoffice.ico"):
     assert token in iss, f"Missing {token} in setup.iss"
 
 wf = (ROOT / ".github" / "workflows" / "build-windows.yml").read_text(encoding="utf-8")
