@@ -41,26 +41,32 @@ def make_docx(path: pathlib.Path, title: str, author: str, paragraphs: list[tupl
     })
 
 
-def make_xlsx(path: pathlib.Path, title: str, author: str, rows: list[list[str]]):
+def make_xlsx(path: pathlib.Path, title: str, author: str, rows: list[list]):
     row_xml = []
     for r_idx, row in enumerate(rows, 1):
         cells = []
-        for c_idx, val in enumerate(row):
+        for c_idx, cell in enumerate(row):
             col = chr(65 + c_idx)
             ref = f"{col}{r_idx}"
-            if val.startswith("="):
-                cells.append(f'<c r="{ref}"><f>{esc(val[1:])}</f></c>')
-            elif val.replace(".", "", 1).isdigit():
-                cells.append(f'<c r="{ref}"><v>{val}</v></c>')
-            elif val:
-                cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{esc(val)}</t></is></c>')
+            # Support tuple (formula, cached_val, is_str) or plain string
+            if isinstance(cell, tuple):
+                formula, cached, is_str = cell
+                t_attr = ' t="str"' if is_str else ""
+                v_xml = f"<v>{esc(str(cached))}</v>" if cached is not None else ""
+                cells.append(f'<c r="{ref}"{t_attr}><f>{esc(formula[1:] if formula.startswith("=") else formula)}</f>{v_xml}</c>')
+            elif isinstance(cell, str) and cell.startswith("="):
+                cells.append(f'<c r="{ref}"><f>{esc(cell[1:])}</f></c>')
+            elif isinstance(cell, str) and cell.replace(".", "", 1).isdigit():
+                cells.append(f'<c r="{ref}"><v>{cell}</v></c>')
+            elif cell:
+                cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{esc(str(cell))}</t></is></c>')
         row_xml.append(f'<row r="{r_idx}">{"".join(cells)}</row>')
     write_zip(path, {
         "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>',
         "_rels/.rels": '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>',
         "docProps/core.xml": core_xml(title, author),
         "xl/_rels/workbook.xml.rels": '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
-        "xl/workbook.xml": '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="ChiTieu" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        "xl/workbook.xml": '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="SoDiem" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
         "xl/worksheets/sheet1.xml": f'<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{"".join(row_xml)}</sheetData></worksheet>',
     })
 
@@ -122,12 +128,19 @@ def generate_all(out_dir: pathlib.Path, author: str = "QuoccQuann"):
         ["Trung bình", "", "", "=AVERAGE(D2:D4)", ""],
     ])
     make_pptx(out_dir / "Slide_Thuyet_Trinh_WXOffice.pptx", "BÀI THUYẾT TRÌNH CHUYÊN NGHIỆP", author)
-    make_xlsx(out_dir / "So_Diem_Xep_Loai_Hoc_Sinh.xlsx", "Sổ Điểm & Xếp Loại Học Sinh", author, [
-        ["STT", "Họ và tên học sinh", "Điểm TX (x1)", "Giữa kỳ (x2)", "Cuối kỳ (x3)", "ĐTB Môn", "Xếp loại"],
-        ["1", "Nguyễn Minh Anh", "8.5", "8.0", "9.0", "=ROUND((C2+D2*2+E2*3)/6,1)", '=IF(F2>=8,"Giỏi",IF(F2>=6.5,"Khá",IF(F2>=5,"Trung bình","Yếu")))'],
-        ["2", "Trần Quốc Bảo", "7.0", "7.5", "7.0", "=ROUND((C3+D3*2+E3*3)/6,1)", '=IF(F3>=8,"Giỏi",IF(F3>=6.5,"Khá",IF(F3>=5,"Trung bình","Yếu")))'],
-        ["3", "Lê Hoàng Nam", "6.0", "5.5", "6.0", "=ROUND((C4+D4*2+E4*3)/6,1)", '=IF(F4>=8,"Giỏi",IF(F4>=6.5,"Khá",IF(F4>=5,"Trung bình","Yếu")))'],
-        ["", "Điểm trung bình lớp", "=AVERAGE(C2:C4)", "=AVERAGE(D2:D4)", "=AVERAGE(E2:E4)", "=AVERAGE(F2:F4)", ""],
+    def dtb_formula(r: int):
+        # Chuẩn Thông tư 22/2021/TT-BGDĐT: tự động tính đúng theo số cột TX thực tế (C..F x1) + GK (G x2) + CK (H x3)
+        return f'=IF(COUNT(C{r}:H{r})=0,"",ROUND((SUM(C{r}:F{r})+IF(ISNUMBER(G{r}),G{r}*2,0)+IF(ISNUMBER(H{r}),H{r}*3,0))/(COUNT(C{r}:F{r})+IF(ISNUMBER(G{r}),2,0)+IF(ISNUMBER(H{r}),3,0)),1))'
+
+    def rank_formula(r: int):
+        return f'=IF(I{r}="","",IF(I{r}>=8,"Giỏi",IF(I{r}>=6.5,"Khá",IF(I{r}>=5,"Đạt","Chưa đạt"))))'
+
+    make_xlsx(out_dir / "So_Diem_Xep_Loai_Hoc_Sinh.xlsx", "Sổ Điểm & Xếp Loại Học Sinh (TT22)", author, [
+        ["STT", "Họ và tên học sinh", "TX1 (x1)", "TX2 (x1)", "TX3 (x1)", "TX4 (x1)", "Giữa kỳ (x2)", "Cuối kỳ (x3)", "ĐTB Môn", "Xếp loại"],
+        ["1", "Nguyễn Minh Anh", "8.5", "9.0", "8.0", "", "8.0", "9.0", (dtb_formula(2), 8.6, False), (rank_formula(2), "Giỏi", True)],
+        ["2", "Trần Quốc Bảo", "7.0", "7.5", "", "", "7.5", "7.0", (dtb_formula(3), 7.2, False), (rank_formula(3), "Khá", True)],
+        ["3", "Lê Hoàng Nam", "6.0", "5.5", "", "", "5.5", "6.0", (dtb_formula(4), 5.8, False), (rank_formula(4), "Đạt", True)],
+        ["", "Trung bình lớp", "", "", "", "", ("=ROUND(AVERAGE(G2:G4),1)", 7.0, False), ("=ROUND(AVERAGE(H2:H4),1)", 7.3, False), ("=ROUND(AVERAGE(I2:I4),1)", 7.2, False), ""],
     ])
     make_docx(out_dir / "Giao_An_Chuan_5512.docx", "Kế Hoạch Bài Dạy Chuẩn CV 5512", author, [
         ("KẾ HOẠCH BÀI DẠY (CÔNG VĂN 5512/BGDĐT)", True, 16),
