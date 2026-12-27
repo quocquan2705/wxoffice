@@ -44,124 +44,9 @@ def walk_json_values(obj, brand: str, author: str, contact: str):
 def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> str:
     logo_data_uri = f"data:image/png;base64,{logo_b64}" if logo_b64 else ""
     return f"""
-<!-- WXOffice Microsoft 365 / Windows 11 Fluent Light Theme -->
+<!-- WXOffice Clean Native UI (No Clutter, Crisp Windows ClearType, Custom About) -->
 <style id="wxoffice-custom-theme">
-  /* 1. Crisp Microsoft Office 365 / Windows 11 Fluent Light Palette (High-Contrast & Realistic) */
-  :root,
-  body,
-  [data-theme-id="theme-light"],
-  [data-theme-id="theme-classic-light"],
-  [data-theme-id="theme-system"] {{
-    --background-normal: #e8edf4 !important;
-    --background-normal-element: #ffffff !important;
-    --background-normal-element-light: #ffffff !important;
-    --background-tabbar: #e2e8f0 !important;
-    --background-action-panel: #ffffff !important;
-    --background-button: #ffffff !important;
-    --background-icon-normal: #edf2f7 !important;
-    --background-accent-button: #185abd !important;
-    --background-primary-button: #185abd !important;
-    --background-primary-dialog-button: #185abd !important;
-    --background-toolbar: #ffffff !important;
-    --background-toolbar-additional: #f8fafc !important;
-    --background-toolbar-tab: #eef2f7 !important;
-    --background-pane: #f8fafc !important;
-    --background-pane-additional: #ffffff !important;
-    --background-statusbar: #eef2f7 !important;
-    --background-scroll-thumb: #94a3b8 !important;
-    --border-color: #cbd5e1 !important;
-    --border-divider: #cbd5e1 !important;
-    --border-sidebar: #cbd5e1 !important;
-    --border-tabbar: #cbd5e1 !important;
-    --border-regular-control: #94a3b8 !important;
-    --border-control-focus: #185abd !important;
-    --text-normal: #111827 !important;
-    --text-secondary: #374151 !important;
-    --text-tertiary: #4b5563 !important;
-    --text-link: #185abd !important;
-    --icon-normal: #1f2937 !important;
-    --icon-blue: #185abd !important;
-    --border-radius-list-files-item: 10px !important;
-    --border-radius-sidebar-item: 8px !important;
-    --border-radius-sidebar-item-icon: 8px !important;
-  }}
-
-  body, button, input, select, .ribtab, .btn-toolbar, .statusbar {{
-    font-family: "Segoe UI", "Roboto", Arial, sans-serif !important;
-    -webkit-font-smoothing: antialiased !important;
-    font-feature-settings: "kern" 1 !important;
-  }}
-
-  /* 2. Crisp Microsoft 365 Floating Ribbon & Sharp Icon/Button Depth */
-  .toolbar {{
-    background: #eef2f7 !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-  }}
-  .toolbar .box-tabs {{
-    background: #eef2f7 !important;
-    padding-left: 8px !important;
-  }}
-  .toolbar .box-panels {{
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 8px !important;
-    margin: 0 8px 3px 8px !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
-  }}
-  .ribtab {{
-    border-radius: 6px 6px 0 0 !important;
-    font-weight: 600 !important;
-    color: #374151 !important;
-    border-bottom: 2.5px solid transparent !important;
-    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
-  }}
-  .ribtab:hover {{
-    background: rgba(255, 255, 255, 0.7) !important;
-    color: #111827 !important;
-  }}
-  .ribtab.active {{
-    background: #ffffff !important;
-    color: var(--wx-accent, #185abd) !important;
-    border-bottom-color: var(--wx-accent, #185abd) !important;
-  }}
-  .btn-toolbar,
-  .toolbar button {{
-    border-radius: 5px !important;
-    color: #111827 !important;
-    transition: background 0.1s ease, box-shadow 0.1s ease !important;
-  }}
-  .btn-toolbar:hover,
-  .toolbar button:hover {{
-    background: color-mix(in srgb, var(--wx-accent, #185abd) 12%, #ffffff) !important;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wx-accent, #185abd) 28%, transparent) !important;
-  }}
-  .btn-toolbar.active,
-  .btn-toolbar.pressed {{
-    background: color-mix(in srgb, var(--wx-accent, #185abd) 18%, #ffffff) !important;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wx-accent, #185abd) 45%, transparent) !important;
-  }}
-  .statusbar {{
-    background: #eef2f7 !important;
-    border-top: 1px solid #cbd5e1 !important;
-    color: #374151 !important;
-    font-weight: 500 !important;
-  }}
-
-  /* 3. Modern Fluent Start Screen Cards & Elevation */
-  [class*="card"],
-  [class*="template-item"],
-  [class*="create-item"] {{
-    border-radius: 12px !important;
-    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
-  }}
-  [class*="card"]:hover,
-  [class*="create-item"]:hover {{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
-    border-color: #93c5fd !important;
-  }}
-
-  /* 4. Remove AI Chat, AI Tools, Clouds, Promos & Auto-Update clutter */
+  /* Keep 100% native Windows ClearType sharp fonts & crisp theme-white surfaces; only hide clutter */
   a[href="/aichat"],
   a[href="/aitools"],
   a[href="/clouds"],
@@ -193,23 +78,10 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   var CONTACT = {json.dumps(contact)};
   var LOGO_URI = {json.dumps(logo_data_uri)};
 
-  function applyAppAccent() {{
-    var href = location.href.toLowerCase();
-    var accent = "#185abd"; // Word blue default
-    if (href.indexOf("spreadsheeteditor") !== -1) accent = "#107c41"; // Excel green
-    else if (href.indexOf("presentationeditor") !== -1) accent = "#c43e1c"; // PowerPoint orange-red
-    else if (href.indexOf("pdfeditor") !== -1) accent = "#d13438"; // PDF red
-    document.documentElement.style.setProperty("--wx-accent", accent);
-    document.documentElement.style.setProperty("--background-accent-button", accent);
-    document.documentElement.style.setProperty("--border-control-focus", accent);
-    document.documentElement.style.setProperty("--text-link", accent);
-  }}
-
   function patchDom() {{
-    applyAppAccent();
-    document.querySelectorAll('a, button, [role="menuitem"]').forEach(function (el) {{
+    document.querySelectorAll('a, button, li, [role="menuitem"]').forEach(function (el) {{
       var txt = (el.textContent || "").trim();
-      if (/^(Trò chuyện AI|AI Chat|AI Tools|Đám mây|Clouds|Kết nối với đám mây)$/i.test(txt)) {{
+      if (/^(Trò chuyện AI|AI Chat|AI Tools|Đám mây|Clouds|Kết nối với đám mây|Suggest a Feature|Đề xuất tính năng)$/i.test(txt)) {{
         el.style.setProperty("display", "none", "important");
       }}
     }});
