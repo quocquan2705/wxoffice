@@ -66,6 +66,7 @@ jobs:
                 --set-version-string "FileDescription" "${{ inputs.brand_name }}" `
                 --set-version-string "CompanyName" "${{ inputs.contact_info }}" `
                 --set-version-string "LegalCopyright" "Copyright (C) 2026 ${{ inputs.contact_info }}"
+              & pwsh -File "builder\scripts\replace-all-icons.ps1" -ExePath $exePath -IcoPath "builder\branding\wxoffice.ico"
             }
           }
 

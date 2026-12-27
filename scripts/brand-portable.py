@@ -168,29 +168,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   *:has(> svg > use[href="#aichat20"]),
   *:has(> svg > use[href="#aitools"]),
   *:has(> svg > use[href="#cloud"]) {{ display: none !important; }}
-
-  /* 5. Clean Fluent Light Author Contact Badge (Start Screen only) */
-  .wxoffice-contact-badge {{
-    position: fixed;
-    right: 16px;
-    bottom: 12px;
-    z-index: 99999;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: #334155;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-    pointer-events: none;
-  }}
-  .wxoffice-contact-badge b {{
-    background: linear-gradient(90deg, #185abd, #ec4899);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }}
 </style>
 <script id="wxoffice-custom-script">
 (function () {{
@@ -214,7 +191,7 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
       if (el.textContent.indexOf(BRAND) === -1) el.textContent = "Phiên bản cá nhân " + BRAND;
     }});
     document.querySelectorAll(".about-copyright").forEach(function (el) {{
-      var want = "© 2026 " + CONTACT + ". All rights reserved.";
+      var want = "Liên hệ tác giả: " + CONTACT;
       if (el.textContent.trim() !== want) el.textContent = want;
     }});
     document.querySelectorAll(".about-appinfo").forEach(function (box) {{
@@ -238,17 +215,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
         img.style.cssText = "width:48px;height:48px;object-fit:contain;display:block;";
         svg.replaceWith(img);
       }});
-    }}
-
-    if (!document.getElementById("wxoffice-contact-badge") && document.body) {{
-      var isEditor = /documenteditor|spreadsheeteditor|presentationeditor|pdfeditor/i.test(location.href);
-      if (!isEditor) {{
-        var badge = document.createElement("div");
-        badge.id = "wxoffice-contact-badge";
-        badge.className = "wxoffice-contact-badge";
-        badge.innerHTML = "<b>" + BRAND + "</b> &nbsp;•&nbsp; Liên hệ tác giả: " + CONTACT;
-        document.body.appendChild(badge);
-      }}
     }}
   }}
 
