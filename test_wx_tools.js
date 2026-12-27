@@ -1,7 +1,16 @@
 'use strict';
 
 const assert = require('assert');
-const { numberToVietnameseWords, formatVietnameseText } = require('./plugins/wx-tools/plugin');
+const { ND30_SPEC, insertND30HeaderHtml, insertND30SignHtml, numberToVietnameseWords, formatVietnameseText } = require('./plugins/wx-tools/plugin');
+
+// NĐ 30/2020/NĐ-CP spec & template assertions
+assert.strictEqual(ND30_SPEC.fontFamily, 'Times New Roman');
+assert.strictEqual(ND30_SPEC.marginLeftTwips, 1701); // 30mm
+assert.strictEqual(ND30_SPEC.marginRightTwips, 850); // 15mm
+assert.strictEqual(ND30_SPEC.marginTopTwips, 1134);  // 20mm
+assert.strictEqual(ND30_SPEC.firstLineIndentTwips, 720); // 1.27cm
+assert(insertND30HeaderHtml().includes('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'));
+assert(insertND30SignHtml().includes('Nơi nhận:'));
 
 assert.strictEqual(numberToVietnameseWords('0'), 'Không đồng');
 assert.strictEqual(numberToVietnameseWords('15500000'), 'Mười lăm triệu năm trăm nghìn đồng');

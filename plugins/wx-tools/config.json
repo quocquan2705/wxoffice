@@ -8,10 +8,10 @@
   "version": "2.0.0",
   "variations": [
     {
-      "description": "Đổi số thành chữ tiếng Việt, chuẩn hóa văn bản, tạo mã QR offline & chèn nhanh.",
+      "description": "Chuẩn hóa NĐ 30/2020/NĐ-CP, đổi số thành chữ VN, chuẩn hóa văn bản & tạo QR offline.",
       "descriptionLocale": {
-        "vi": "Đổi số thành chữ tiếng Việt, chuẩn hóa văn bản, tạo mã QR offline & chèn nhanh.",
-        "en": "Vietnamese number-to-words, text formatter, offline QR generator & quick inserts."
+        "vi": "Chuẩn hóa NĐ 30/2020/NĐ-CP, đổi số thành chữ VN, chuẩn hóa văn bản & tạo QR offline.",
+        "en": "Vietnam Decree 30/2020 formatter, number-to-words, text tools & offline QR."
       },
       "url": "index.html",
       "icons": ["icon.png", "icon.png"],

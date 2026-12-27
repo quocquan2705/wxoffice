@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>WX Tools</title>
-  <script type="text/javascript" src="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.js"></script>
+  <title>WX Tools — NĐ 30/2020/NĐ-CP</title>
+  <script type="text/javascript" src="../v1/plugins.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -11,7 +11,7 @@
       background: #f3f6fa; color: #0f172a; font-size: 13px;
     }
     .hdr {
-      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
       padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
     }
     .hdr b {
@@ -23,24 +23,27 @@
       background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
       padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
     }
-    .card h4 { margin: 0 0 8px; font-size: 12.5px; color: #185abd; }
-    input, textarea {
-      width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px;
-      font-size: 12.5px; font-family: inherit; outline: none; margin-bottom: 7px;
+    .card.nd30 { border-color: #93c5fd; background: linear-gradient(180deg, #f8fbff, #ffffff); }
+    .card h4 { margin: 0 0 7px; font-size: 12.5px; color: #185abd; }
+    .hint { font-size: 11px; color: #64748b; margin: 0 0 8px; line-height: 1.45; }
+    input, textarea, select {
+      width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 12.5px; font-family: inherit; outline: none; margin-bottom: 7px; background: #fff;
     }
-    input:focus, textarea:focus { border-color: #185abd; }
+    input:focus, textarea:focus, select:focus { border-color: #185abd; }
     .out-box {
       background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px;
-      padding: 7px 9px; font-size: 12.5px; min-height: 36px; margin-bottom: 7px; color: #1e293b;
+      padding: 7px 9px; font-size: 12.5px; min-height: 34px; margin-bottom: 7px; color: #1e293b;
     }
     .row { display: flex; flex-wrap: wrap; gap: 6px; }
     .btn {
       border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
-      padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 6px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .btn:hover { background: #eff6ff; border-color: #93c5fd; color: #185abd; }
     .btn-pri { background: #185abd; border-color: #185abd; color: #fff; }
     .btn-pri:hover { background: #1d4ed8; color: #fff; }
+    .status-msg { font-size: 11.5px; color: #107c41; margin-top: 6px; min-height: 16px; font-weight: 600; }
     #qrCanvas { display: block; margin: 6px auto; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; }
     .foot { text-align: center; font-size: 11px; color: #64748b; margin-top: 6px; }
   </style>
@@ -48,12 +51,28 @@
 <body>
   <div class="hdr">
     <b>WX Tools</b>
-    <span style="font-size:11px;color:#64748b;">Tiện ích văn phòng Việt Nam</span>
+    <span style="font-size:11px;color:#64748b;">NĐ 30/2020 &amp; Tiện ích VN</span>
   </div>
 
-  <!-- 1. Đổi số tiền thành chữ tiếng Việt -->
+  <!-- 1. CHUẨN HÓA VĂN BẢN HÀNH CHÍNH THEO NĐ 30/2020/NĐ-CP -->
+  <div class="card nd30">
+    <h4>1. Chuẩn hóa văn bản theo NĐ 30/2020/NĐ-CP</h4>
+    <p class="hint">Tự động căn khổ A4, lề chuẩn (Trên 20mm • Dưới 20mm • Trái 30mm • Phải 15mm), phông Times New Roman, căn đều 2 bên, thụt đầu dòng 1.27cm, cách đoạn 6pt.</p>
+    <select id="nd30Size">
+      <option value="13" selected>Cỡ chữ chuẩn NĐ30: 13pt (Khuyên dùng)</option>
+      <option value="14">Cỡ chữ chuẩn NĐ30: 14pt</option>
+    </select>
+    <div class="row">
+      <button class="btn btn-pri" id="btnFormatND30" style="width:100%;">⚡ Chuẩn hóa toàn bộ văn bản (NĐ30)</button>
+      <button class="btn" id="btnND30Header">🏛 Chèn Quốc hiệu &amp; Tiêu ngữ</button>
+      <button class="btn" id="btnND30Sign">✍ Chèn Nơi nhận &amp; Ký tên</button>
+    </div>
+    <div class="status-msg" id="nd30Status"></div>
+  </div>
+
+  <!-- 2. ĐỔI SỐ TIỀN THÀNH CHỮ TIẾNG VIỆT -->
   <div class="card">
-    <h4>1. Đổi số tiền thành chữ tiếng Việt</h4>
+    <h4>2. Đổi số tiền thành chữ tiếng Việt</h4>
     <input id="numInput" type="text" placeholder="Nhập số tiền (VD: 15500000)..." />
     <div class="out-box" id="numOutput">Nhập số để xem kết quả bằng chữ...</div>
     <div class="row">
@@ -62,9 +81,9 @@
     </div>
   </div>
 
-  <!-- 2. Chuẩn hóa văn bản tiếng Việt -->
+  <!-- 3. CHUẨN HÓA VĂN BẢN NHANH -->
   <div class="card">
-    <h4>2. Chuẩn hóa &amp; Đổi kiểu chữ nhanh</h4>
+    <h4>3. Chuẩn hóa &amp; Đổi kiểu chữ nhanh</h4>
     <textarea id="txtInput" rows="3" placeholder="Dán đoạn văn bản cần xử lý..."></textarea>
     <div class="row">
       <button class="btn" onclick="fmtText('clean')">Xóa dấu cách thừa</button>
@@ -75,23 +94,15 @@
     </div>
   </div>
 
-  <!-- 3. Tạo & Chèn mã QR Code Offline -->
+  <!-- 4. TẠO MÃ QR OFFLINE & CHÈN NHANH -->
   <div class="card">
-    <h4>3. Tạo mã QR Code (Offline)</h4>
+    <h4>4. Tạo mã QR Code &amp; Chèn nhanh</h4>
     <input id="qrInput" type="text" placeholder="Nhập link, số Zalo hoặc nội dung QR..." value="Zalo: 0773028365 - QuoccQuann" />
-    <canvas id="qrCanvas" width="148" height="148"></canvas>
+    <canvas id="qrCanvas" width="136" height="136"></canvas>
     <div class="row" style="justify-content:center;">
       <button class="btn" id="btnGenQr">Tạo QR</button>
-      <button class="btn btn-pri" id="btnInsertQr">Chèn QR vào trang</button>
-    </div>
-  </div>
-
-  <!-- 4. Chèn nhanh ngày tháng VN -->
-  <div class="card">
-    <h4>4. Chèn nhanh biểu mẫu Việt Nam</h4>
-    <div class="row">
-      <button class="btn" id="btnInsDate">Ngày ... tháng ... năm ...</button>
-      <button class="btn" id="btnInsSign">Chữ ký QuoccQuann</button>
+      <button class="btn btn-pri" id="btnInsertQr">Chèn QR</button>
+      <button class="btn" id="btnInsDate">Ngày VN</button>
     </div>
   </div>
 
