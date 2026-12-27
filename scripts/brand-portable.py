@@ -293,12 +293,72 @@ def make_compact_wx_png(w: int, h: int, target_len: int) -> bytes | None:
     return base_png + b"\x00" * pad_needed
 
 
-def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
+def patch_qt_zlib_app_ico(data: bytearray, ico_path: pathlib.Path) -> int:
+    """Replace the Qt rcc zlib-compressed app.ico inside editors.exe at the root (zero Taskbar flash)."""
+    if not ico_path.exists():
+        return 0
+    full_ico = ico_path.read_bytes()
+    # Extract smaller sizes (<=64px) from multi-size ICO if full ICO compresses larger than slot
+    def extract_sub_ico(ico_bytes: bytes, max_dim: int) -> bytes:
+        cnt = struct.unpack_from("<H", ico_bytes, 4)[0]
+        kept = []
+        for idx in range(cnt):
+            o = 6 + idx * 16
+            w, h = ico_bytes[o], ico_bytes[o + 1]
+            dim = 256 if w == 0 else w
+            if dim <= max_dim:
+                sz, img_off = struct.unpack_from("<II", ico_bytes, o + 8)
+                kept.append((ico_bytes[o:o + 8], ico_bytes[img_off:img_off + sz]))
+        if not kept:
+            return ico_bytes
+        out = bytearray(struct.pack("<HHH", 0, 1, len(kept)))
+        off = 6 + 16 * len(kept)
+        for hdr8, img in kept:
+            out += hdr8 + struct.pack("<II", len(img), off)
+            off += len(img)
+        for _, img in kept:
+            out += img
+        return bytes(out)
+
+    patched = 0
+    for hdr in (b"\x78\x9c", b"\x78\xda"):
+        pos = 0
+        while True:
+            i = data.find(hdr, pos)
+            if i == -1 or i < 8:
+                break
+            entry_len, uncomp_len = struct.unpack_from(">II", data, i - 8)
+            if 1000 < entry_len < 200000 and 1000 < uncomp_len < 500000 and i + entry_len - 4 <= len(data):
+                try:
+                    dobj = zlib.decompressobj()
+                    dec = dobj.decompress(bytes(data[i:i + entry_len - 4]))
+                    if len(dec) == uncomp_len and dec.startswith(b"\x00\x00\x01\x00"):
+                        slot = entry_len - 4
+                        cand = full_ico
+                        comp = zlib.compress(cand, 9)
+                        if len(comp) > slot:
+                            cand = extract_sub_ico(full_ico, 48)
+                            comp = zlib.compress(cand, 9)
+                        if len(comp) <= slot:
+                            data[i - 4:i] = struct.pack(">I", len(cand))
+                            data[i:i + slot] = comp + b"\x00" * (slot - len(comp))
+                            patched += 1
+                            pos = i + slot
+                            continue
+                except Exception:
+                    pass
+            pos = i + 2
+    return patched
+
+
+def patch_editors_exe_logos(app_root: pathlib.Path, brand: str, ico_path: pathlib.Path | None = None) -> int:
     exe = app_root / "editors.exe"
     if not exe.exists():
         return 0
     data = bytearray(exe.read_bytes())
     patched = 0
+    if ico_path:
+        patched += patch_qt_zlib_app_ico(data, ico_path)
 
     for m in re.finditer(rb'<svg[^>]{0,160}viewBox="0 0 85 20"[^>]*>.*?</svg>', data, re.DOTALL):
         orig = m.group(0)
@@ -370,11 +430,10 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
     json_patched = 0
     html_patched = 0
     logo_patched = 0
-    exe_svg_patched = patch_editors_exe_logos(app_root, brand)
-
     logo_png = branding_dir / "wxoffice-logo.png"
     logo_svg = branding_dir / "wxoffice-logo.svg"
     logo_ico = branding_dir / "wxoffice.ico"
+    exe_svg_patched = patch_editors_exe_logos(app_root, brand, logo_ico)
     logo_b64 = base64.b64encode(logo_png.read_bytes()).decode("ascii") if logo_png.exists() else ""
     injection = build_ui_injection(brand, author, contact, logo_b64)
 
