@@ -42,8 +42,8 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 Source: "..\branding\wxoffice.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename: "{app}\wxoffice.ico"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename: "{app}\wxoffice.ico"; Tasks: desktopicon
+Name: "{group}\{#MyAppName}"; Filename: "{app}\WXOffice.exe"; IconFilename: "{app}\wxoffice.ico"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\WXOffice.exe"; IconFilename: "{app}\wxoffice.ico"; Tasks: desktopicon
 
 [Registry]
 ; Pre-configure real Qt QSettings appdata (username=QuoccQuann, langid=vi-VN, uitheme=theme-light, useai=false, autoupdatemode=none)
@@ -55,4 +55,4 @@ Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; Val
 Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "appdata"; ValueData: "@ByteArray(eyJ1c2VybmFtZSI6IlF1b2NjUXVhbm4iLCJsYW5naWQiOiJ2aS1WTiIsInVpdGhlbWUiOiJ0aGVtZS1saWdodCIsImVkaXRvcndpbmRvd21vZGUiOmZhbHNlLCJzcGVsbGNoZWNrZGV0ZWN0IjoiYXV0byIsInVzZWdwdSI6dHJ1ZSwidXNlYWkiOmZhbHNlLCJyZXN0YXJ0IjpmYWxzZSwiY291bnRyeSI6InZuIiwidWlzY2FsaW5nIjoiMCIsImF1dG91cGRhdGVtb2RlIjoibm9uZSJ9)"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\DesktopEditors.exe"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\WXOffice.exe"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
