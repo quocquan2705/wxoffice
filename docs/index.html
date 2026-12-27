@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WXOffice — Bộ Office Miễn Phí Dành Cho Giáo Viên &amp; Văn Phòng Việt Nam</title>
+  <meta name="description" content="Tải miễn phí WXOffice (Word, Excel, PowerPoint, PDF) chạy offline 100%, tích hợp chuẩn hóa NĐ 30/2020, trộn đề trắc nghiệm, giáo án CV 5512 & sổ điểm TT22.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #185abd;
+      --pink: #db2777;
+      --green: #107c41;
+      --orange: #c43e1c;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-in {
+      max-width: 1080px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; }
+    .brand img { width: 34px; height: 34px; object-fit: contain; }
+    .brand span { background: linear-gradient(90deg, var(--blue), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: var(--blue); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15,23,42,0.08); }
+    .btn-pri {
+      background: linear-gradient(135deg, #185abd, #2563eb); color: #fff; border: none;
+      box-shadow: 0 8px 22px rgba(24,90,189,0.28);
+    }
+    .btn-pri:hover { box-shadow: 0 10px 26px rgba(24,90,189,0.38); }
+    .btn-sm { padding: 8px 15px; font-size: 13.5px; }
+
+    /* Hero */
+    .hero {
+      max-width: 1080px; margin: 0 auto; padding: 64px 20px 48px;
+      text-align: center;
+    }
+    .hero-logo { width: 88px; height: 88px; object-fit: contain; margin-bottom: 14px; filter: drop-shadow(0 8px 18px rgba(24,90,189,0.18)); }
+    .badge {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: var(--blue);
+      font-size: 12.5px; font-weight: 700; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.2; margin: 0 0 16px; letter-spacing: -0.5px; }
+    .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--blue), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { max-width: 680px; margin: 0 auto 28px; color: var(--muted); font-size: 16.5px; }
+    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
+    .release-meta { font-size: 13px; color: #64748b; }
+
+    /* App pills */
+    .apps-bar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px;
+    }
+    .app-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+      background: #fff; border: 1px solid var(--border); border-radius: 999px;
+      font-size: 13.5px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* Sections */
+    .sec { max-width: 1080px; margin: 0 auto; padding: 44px 20px; }
+    .sec-title { text-align: center; font-size: 26px; margin: 0 0 8px; }
+    .sec-sub { text-align: center; color: var(--muted); margin: 0 0 30px; font-size: 15px; }
+
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+    }
+    .card-ico { font-size: 26px; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 8px; font-size: 16.5px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Install guide */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 8px; background: #eff6ff; color: var(--blue);
+      font-weight: 800; display: grid; place-items: center; margin-bottom: 10px;
+    }
+    .smartscreen-tip {
+      margin-top: 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+      padding: 14px 18px; font-size: 13.5px; color: #92400e;
+    }
+
+    /* Support / Footer */
+    .support-box {
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc;
+      border-radius: 16px; padding: 32px 24px; text-align: center;
+    }
+    .support-box h2 { margin: 0 0 8px; font-size: 24px; }
+    .support-box p { margin: 0 0 20px; color: #cbd5e1; font-size: 14.5px; }
+    .footer { text-align: center; padding: 26px 20px; font-size: 13px; color: #64748b; border-top: 1px solid var(--border); margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="#">
+        <img src="logo.png" alt="WXOffice">
+        <span>WXOffice</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#huong-dan">Hướng dẫn cài</a>
+        <a href="#lien-he">Hỗ trợ</a>
+        <a class="btn btn-pri btn-sm" id="navDownloadBtn" href="https://github.com/quocquan2705/wxoffice/releases/latest">⬇ Tải miễn phí</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img class="hero-logo" src="logo.png" alt="WXOffice 3D Logo">
+    <div><span class="badge">Miễn phí 100% • Offline hoàn toàn • Dành cho Giáo viên &amp; Văn phòng VN</span></div>
+    <h1>Bộ công cụ văn phòng <em>WXOffice</em><br>Nhanh, chuẩn đẹp, không cần bản quyền</h1>
+    <p>Tích hợp trọn bộ <b>Word, Excel, PowerPoint, PDF</b> tiếng Việt giao diện sáng hiện đại, đi kèm sẵn plugin <b>Chuẩn hóa NĐ 30/2020/NĐ-CP</b>, <b>Trộn đề trắc nghiệm</b>, <b>Giáo án CV 5512</b> và <b>Sổ điểm Thông tư 22</b>.</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-pri" id="mainDownloadBtn" href="https://github.com/quocquan2705/wxoffice/releases/latest">
+        ⬇ Tải WXOffice cho Windows (64-bit)
+      </a>
+      <a class="btn" href="#huong-dan">📖 Xem hướng dẫn cài đặt</a>
+    </div>
+    <div class="release-meta" id="releaseMeta">Phiên bản mới nhất: Windows 10 / 11 (64-bit) • Cài 1 file .exe duy nhất</div>
+
+    <div class="apps-bar">
+      <span class="app-pill"><span class="dot" style="background:var(--blue)"></span>Word (.docx)</span>
+      <span class="app-pill"><span class="dot" style="background:var(--green)"></span>Excel (.xlsx)</span>
+      <span class="app-pill"><span class="dot" style="background:var(--orange)"></span>PowerPoint (.pptx)</span>
+      <span class="app-pill"><span class="dot" style="background:#d13438"></span>PDF Editor</span>
+      <span class="app-pill"><span class="dot" style="background:var(--pink)"></span>WX Tools &amp; WX Giáo Viên</span>
+    </div>
+  </section>
+
+  <section class="sec" id="tinh-nang">
+    <h2 class="sec-title">Cài sẵn mọi thứ Giáo viên &amp; Văn phòng cần</h2>
+    <p class="sec-sub">Không cần crack, không quảng cáo, không phải cài thêm plugin thủ công.</p>
+    <div class="grid3">
+      <div class="card">
+        <div class="card-ico">🏛</div>
+        <h3>Chuẩn hóa văn bản NĐ 30/2020/NĐ-CP</h3>
+        <p>1 cú click tự căn khổ A4, lề chuẩn (Trên/Dưới 20mm, Trái 30mm, Phải 15mm), Times New Roman 13–14pt, chèn Quốc hiệu – Tiêu ngữ &amp; khối Nơi nhận – Ký tên.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">🎓</div>
+        <h3>Plugin WX Giáo Viên tích hợp sẵn</h3>
+        <p>Tạo khung Đề thi, khung Điểm &amp; Lời phê, Giáo án chuẩn Công văn 5512, trộn câu hỏi trắc nghiệm A/B/C/D kèm Bảng Đáp Án tự động, và 36 ký hiệu Toán–Lý–Hóa.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">📊</div>
+        <h3>Sổ Điểm Thông tư 22 &amp; Kho Mẫu VN</h3>
+        <p>Sẵn 6 mẫu tiếng Việt: Sổ điểm tự tính ĐTB (TX×1, GK×2, CK×3) &amp; Xếp loại tự động, Giáo án CV 5512, Hợp đồng mẫu, CV xin việc, Bảng chi tiêu &amp; Slide.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">💰</div>
+        <h3>Đổi số tiền thành chữ &amp; Tạo QR</h3>
+        <p>Chuyển nhanh số tiền (VD: 15.500.000 → Mười lăm triệu năm trăm nghìn đồng), chuẩn hóa dấu cách/viết hoa tiếng Việt và tạo mã QR offline ngay trong tài liệu.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">⚡</div>
+        <h3>Tương thích 98% Microsoft Office</h3>
+        <p>Mở, chỉnh sửa và lưu trực tiếp file .docx, .xlsx, .pptx, .pdf chuẩn quốc tế, giữ nguyên công thức Excel (450+ hàm), bảng biểu, biểu đồ và hiệu ứng slide.</p>
+      </div>
+      <div class="card">
+        <div class="card-ico">🔒</div>
+        <h3>Offline 100% — Riêng tư tuyệt đối</h3>
+        <p>Hoạt động hoàn toàn trên máy tính cá nhân, không bắt đăng nhập tài khoản đám mây, không thu thập dữ liệu, mở tài liệu cực nhanh.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="huong-dan">
+    <h2 class="sec-title">Cài đặt chỉ trong 3 bước</h2>
+    <p class="sec-sub">Thân thiện, dễ làm cho mọi thầy cô kể cả không rành máy tính.</p>
+    <div class="steps">
+      <div class="card">
+        <div class="step-num">1</div>
+        <h3>Tải file cài đặt</h3>
+        <p>Bấm nút <b>Tải WXOffice cho Windows (64-bit)</b> ở đầu trang để tải file <code>WXOffice-Setup-x64.exe</code> về máy.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">2</div>
+        <h3>Chạy cài đặt tiếng Việt</h3>
+        <p>Nhấp đúp file vừa tải → tick chọn <i>Tạo biểu tượng Desktop</i> và <i>Mở mặc định .docx/.xlsx/.pptx/.pdf</i> → bấm <b>Next → Install</b>.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">3</div>
+        <h3>Mở dùng ngay</h3>
+        <p>Mở biểu tượng <b>WXOffice</b> ngoài Desktop. Vào tab <b>Plugin</b> trong Word để dùng ngay <b>WX Tools (NĐ30)</b> và <b>WX Giáo Viên</b>.</p>
+      </div>
+    </div>
+    <div class="smartscreen-tip">
+      <b>💡 Lưu ý nhỏ trên Windows 10/11:</b> Vì bộ cài miễn phí không dùng chữ ký số thương mại, lần đầu mở file <code>.exe</code> Windows có thể hiện bảng xanh <i>"Windows protected your PC"</i>. Thầy/cô chỉ cần bấm <b>More info (Thông tin thêm) → Run anyway (Vẫn chạy)</b> là cài đặt bình thường, an toàn 100%.
+    </div>
+  </section>
+
+  <section class="sec" id="lien-he">
+    <div class="support-box">
+      <h2>Hỗ trợ &amp; Góp ý nâng cấp cho Giáo viên</h2>
+      <p>Tác giả phát triển: <b>QuoccQuann</b> • Hỗ trợ cài đặt &amp; thêm mẫu tài liệu miễn phí qua Zalo.</p>
+      <div class="hero-cta" style="margin-bottom:0;">
+        <a class="btn btn-pri" href="https://zalo.me/0773028365" target="_blank" rel="noopener">💬 Nhắn Zalo: 0773028365</a>
+        <button class="btn" id="copyZaloBtn" onclick="copyZalo()">📋 Sao chép số Zalo</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    © 2026 <b>WXOffice</b> • Phát triển bởi <b>QuoccQuann</b> (Zalo: 0773028365) • Phát hành miễn phí cho cộng đồng giáo dục Việt Nam.
+  </footer>
+
+  <script>
+    function copyZalo() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('0773028365').then(function () {
+          var b = document.getElementById('copyZaloBtn');
+          b.textContent = '✓ Đã sao chép: 0773028365';
+          setTimeout(function () { b.textContent = '📋 Sao chép số Zalo'; }, 2500);
+        });
+      }
+    }
+
+    // Automatically resolve latest GitHub Release direct .exe download link & version info
+    fetch('https://api.github.com/repos/quocquan2705/wxoffice/releases/latest')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        if (!rel || !rel.assets) return;
+        var exe = rel.assets.find(function (a) { return /\.exe$/i.test(a.name); });
+        if (!exe) return;
+        var mb = (exe.size / (1024 * 1024)).toFixed(0);
+        document.getElementById('mainDownloadBtn').href = exe.browser_download_url;
+        document.getElementById('navDownloadBtn').href = exe.browser_download_url;
+        document.getElementById('releaseMeta').textContent =
+          'Phiên bản ' + rel.tag_name + ' • ' + exe.name + ' (' + mb + ' MB) • ' + exe.download_count + ' lượt tải';
+      })
+      .catch(function () {});
+  </script>
+</body>
+</html>
