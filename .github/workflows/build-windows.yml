@@ -16,9 +16,12 @@ on:
         required: false
         default: "QuoccQuann • Zalo: 0773028365"
       app_version:
-        description: "Phiên bản bộ cài"
+        description: "Phiên bản bộ cài (VD: 2.0.0)"
         required: false
-        default: "1.0.0"
+        default: "2.0.0"
+
+permissions:
+  contents: write
 
 jobs:
   build-windows-exe:
@@ -92,3 +95,17 @@ jobs:
           name: wxoffice-win64-exe
           path: builder/dist/*.exe
           retention-days: 30
+
+      - name: Publish Direct Download on GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.app_version }}
+          name: "${{ inputs.brand_name }} v${{ inputs.app_version }} (Windows x64)"
+          body: |
+            ## ${{ inputs.brand_name }} v${{ inputs.app_version }} — Big Update
+            - Bộ Office hoàn chỉnh (Word, Excel, PowerPoint, PDF) chạy offline 100%, không cần bản quyền.
+            - Giao diện Microsoft 365 / Windows 11 Fluent Light với màu nhấn riêng từng ứng dụng.
+            - Tích hợp sẵn **WX Tools** (Đổi số thành chữ VN, Chuẩn hóa văn bản, Tạo QR offline) & **Kho Mẫu Việt Nam**.
+            - Tác giả: **${{ inputs.contact_info }}**
+          files: builder/dist/*.exe
+          make_latest: true

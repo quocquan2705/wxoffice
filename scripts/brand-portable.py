@@ -110,10 +110,12 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   .ribtab {{
     border-radius: 6px 6px 0 0 !important;
     font-weight: 600 !important;
-    transition: background 0.14s ease, color 0.14s ease !important;
+    border-bottom: 2.5px solid transparent !important;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
   }}
   .ribtab.active {{
-    color: #185abd !important;
+    color: var(--wx-accent, #185abd) !important;
+    border-bottom-color: var(--wx-accent, #185abd) !important;
   }}
   .btn-toolbar,
   .toolbar button {{
@@ -122,7 +124,7 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   }}
   .btn-toolbar:hover,
   .toolbar button:hover {{
-    background: #eff6ff !important;
+    background: color-mix(in srgb, var(--wx-accent, #185abd) 10%, transparent) !important;
   }}
   .statusbar {{
     background: #f3f6fa !important;
@@ -176,7 +178,20 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   var CONTACT = {json.dumps(contact)};
   var LOGO_URI = {json.dumps(logo_data_uri)};
 
+  function applyAppAccent() {{
+    var href = location.href.toLowerCase();
+    var accent = "#185abd"; // Word blue default
+    if (href.indexOf("spreadsheeteditor") !== -1) accent = "#107c41"; // Excel green
+    else if (href.indexOf("presentationeditor") !== -1) accent = "#c43e1c"; // PowerPoint orange-red
+    else if (href.indexOf("pdfeditor") !== -1) accent = "#d13438"; // PDF red
+    document.documentElement.style.setProperty("--wx-accent", accent);
+    document.documentElement.style.setProperty("--background-accent-button", accent);
+    document.documentElement.style.setProperty("--border-control-focus", accent);
+    document.documentElement.style.setProperty("--text-link", accent);
+  }}
+
   function patchDom() {{
+    applyAppAccent();
     document.querySelectorAll('a, button, [role="menuitem"]').forEach(function (el) {{
       var txt = (el.textContent || "").trim();
       if (/^(Trò chuyện AI|AI Chat|AI Tools|Đám mây|Clouds|Kết nối với đám mây)$/i.test(txt)) {{
@@ -499,9 +514,25 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
                 except Exception:
                     pass
 
+    # Bundle exclusive WX Tools plugin & Vietnamese Templates into the app package
+    builder_root = branding_dir.parent
+    wx_plugin_src = builder_root / "plugins" / "wx-tools"
+    if wx_plugin_src.exists():
+        plug_dst = app_root / "editors" / "sdkjs-plugins" / "wx-tools"
+        if plug_dst.exists():
+            shutil.rmtree(plug_dst)
+        shutil.copytree(wx_plugin_src, plug_dst)
+
+    tpl_src = builder_root / "templates"
+    if tpl_src.exists():
+        tpl_dst = app_root / "templates"
+        if tpl_dst.exists():
+            shutil.rmtree(tpl_dst)
+        shutil.copytree(tpl_src, tpl_dst)
+
     print(
         f"Deep-branded {app_root} -> '{brand}' / '{contact}': "
-        f"{json_patched} JSON locales, {html_patched} HTML, {logo_patched} logos, {exe_svg_patched} EXE resources updated."
+        f"{json_patched} JSON locales, {html_patched} HTML, {logo_patched} logos, {exe_svg_patched} EXE resources updated (+ WX Tools & VN Templates)."
     )
     return app_root
 

@@ -1,0 +1,28 @@
+{
+  "name": "WX Tools",
+  "nameLocale": {
+    "vi": "WX Tools (Tiện ích VN)",
+    "en": "WX Tools"
+  },
+  "guid": "asc.{9F8A7B6C-5D4E-4F3A-8B2C-20260000WX01}",
+  "version": "2.0.0",
+  "variations": [
+    {
+      "description": "Đổi số thành chữ tiếng Việt, chuẩn hóa văn bản, tạo mã QR offline & chèn nhanh.",
+      "descriptionLocale": {
+        "vi": "Đổi số thành chữ tiếng Việt, chuẩn hóa văn bản, tạo mã QR offline & chèn nhanh.",
+        "en": "Vietnamese number-to-words, text formatter, offline QR generator & quick inserts."
+      },
+      "url": "index.html",
+      "icons": ["icon.png", "icon.png"],
+      "isViewer": false,
+      "EditorsSupport": ["word", "cell", "slide"],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "initDataType": "text",
+      "initData": "",
+      "buttons": []
+    }
+  ]
+}

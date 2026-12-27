@@ -8,12 +8,16 @@ import tempfile
 ROOT = pathlib.Path(__file__).parent
 
 iss = (ROOT / "installer" / "setup.iss").read_text(encoding="utf-8")
-for token in ("MyAppName", "QuoccQuann", "appdata", "locale", "vi-VN", "wxoffice.ico"):
+for token in ("MyAppName", "QuoccQuann", "appdata", "locale", "vi-VN", "wxoffice.ico", "assocfiles", "WXOffice.Document"):
     assert token in iss, f"Missing {token} in setup.iss"
 
 wf = (ROOT / ".github" / "workflows" / "build-windows.yml").read_text(encoding="utf-8")
-for token in ("DesktopEditors_x64.zip", "brand-portable.py", "rcedit.exe", "QuoccQuann", "0773028365"):
+for token in ("DesktopEditors_x64.zip", "brand-portable.py", "rcedit.exe", "QuoccQuann", "0773028365", "action-gh-release@v2"):
     assert token in wf, f"Missing {token} in build-windows.yml"
+
+for tpl in ("CV_Xin_Viec_Chuyen_Nghiep.docx", "Hop_Dong_Mau_VN.docx", "Bang_Chi_Tieu_Thong_Minh.xlsx", "Slide_Thuyet_Trinh_WXOffice.pptx"):
+    tp = ROOT / "templates" / tpl
+    assert tp.exists() and tp.stat().st_size > 200, f"Missing template {tpl}"
 
 for asset in ("wxoffice.ico", "wxoffice-logo.png", "wxoffice-logo.svg"):
     p = ROOT / "branding" / asset
