@@ -103,9 +103,9 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   .toolbar .box-panels {{
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
-    margin: 3px 10px 6px 10px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    border-radius: 9px !important;
+    margin: 0 8px 2px 8px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
   }}
   .ribtab {{
     border-radius: 6px 6px 0 0 !important;
@@ -514,14 +514,34 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
                 except Exception:
                     pass
 
-    # Bundle exclusive WX Tools plugin & Vietnamese Templates into the app package
+    # Bundle exclusive WX Tools plugin under its exact {GUID} folder so DesktopEditors loads it automatically
     builder_root = branding_dir.parent
+    plugins_dir = app_root / "editors" / "sdkjs-plugins"
     wx_plugin_src = builder_root / "plugins" / "wx-tools"
-    if wx_plugin_src.exists():
-        plug_dst = app_root / "editors" / "sdkjs-plugins" / "wx-tools"
+    if wx_plugin_src.exists() and plugins_dir.exists():
+        # Clean legacy non-GUID folder and remove built-in AI Tools plugin
+        for rm_name in ("wx-tools", "{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}"):
+            rm_path = plugins_dir / rm_name
+            if rm_path.exists():
+                shutil.rmtree(rm_path)
+        plug_dst = plugins_dir / "{9F8A7B6C-5D4E-4F3A-8B2C-20260000WX01}"
         if plug_dst.exists():
             shutil.rmtree(plug_dst)
         shutil.copytree(wx_plugin_src, plug_dst)
+
+    # Rebrand Plugin Manager ({AA2EA9B6-9EC2-415F-9762-634EE8D9A95E}) display strings ("By ONLYOFFICE" -> "By WXOffice")
+    pm_store = plugins_dir / "{AA2EA9B6-9EC2-415F-9762-634EE8D9A95E}" / "store"
+    if pm_store.exists():
+        for pf in (*pm_store.rglob("*.js"), *pm_store.rglob("*.json"), *pm_store.rglob("*.html")):
+            try:
+                raw = pf.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            upd = raw.replace("By ONLYOFFICE", f"By {brand}").replace("by ONLYOFFICE", f"by {brand}")
+            if pf.suffix == ".json":
+                upd = upd.replace("ONLYOFFICE", brand).replace("Ascensio System SIA", contact)
+            if upd != raw:
+                pf.write_text(upd, encoding="utf-8")
 
     tpl_src = builder_root / "templates"
     if tpl_src.exists():

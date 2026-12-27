@@ -1,11 +1,13 @@
 {
   "name": "WX Tools",
   "nameLocale": {
-    "vi": "WX Tools (Tiện ích VN)",
+    "vi": "WX Tools",
     "en": "WX Tools"
   },
+  "offered": "QuoccQuann • Zalo: 0773028365",
   "guid": "asc.{9F8A7B6C-5D4E-4F3A-8B2C-20260000WX01}",
   "version": "2.0.0",
+  "baseUrl": "",
   "variations": [
     {
       "description": "Chuẩn hóa NĐ 30/2020/NĐ-CP, đổi số thành chữ VN, chuẩn hóa văn bản & tạo QR offline.",
@@ -15,6 +17,24 @@
       },
       "url": "index.html",
       "icons": ["icon.png", "icon.png"],
+      "icons2": [
+        {
+          "style": "light",
+          "100%": { "normal": "icon.png" },
+          "125%": { "normal": "icon.png" },
+          "150%": { "normal": "icon.png" },
+          "175%": { "normal": "icon.png" },
+          "200%": { "normal": "icon.png" }
+        },
+        {
+          "style": "dark",
+          "100%": { "normal": "icon.png" },
+          "125%": { "normal": "icon.png" },
+          "150%": { "normal": "icon.png" },
+          "175%": { "normal": "icon.png" },
+          "200%": { "normal": "icon.png" }
+        }
+      ],
       "isViewer": false,
       "EditorsSupport": ["word", "cell", "slide"],
       "isVisual": true,
