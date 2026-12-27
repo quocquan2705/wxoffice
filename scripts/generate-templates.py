@@ -122,7 +122,31 @@ def generate_all(out_dir: pathlib.Path, author: str = "QuoccQuann"):
         ["Trung bình", "", "", "=AVERAGE(D2:D4)", ""],
     ])
     make_pptx(out_dir / "Slide_Thuyet_Trinh_WXOffice.pptx", "BÀI THUYẾT TRÌNH CHUYÊN NGHIỆP", author)
-    print(f"Generated 4 Vietnamese templates in {out_dir}")
+    make_xlsx(out_dir / "So_Diem_Xep_Loai_Hoc_Sinh.xlsx", "Sổ Điểm & Xếp Loại Học Sinh", author, [
+        ["STT", "Họ và tên học sinh", "Điểm TX (x1)", "Giữa kỳ (x2)", "Cuối kỳ (x3)", "ĐTB Môn", "Xếp loại"],
+        ["1", "Nguyễn Minh Anh", "8.5", "8.0", "9.0", "=ROUND((C2+D2*2+E2*3)/6,1)", '=IF(F2>=8,"Giỏi",IF(F2>=6.5,"Khá",IF(F2>=5,"Trung bình","Yếu")))'],
+        ["2", "Trần Quốc Bảo", "7.0", "7.5", "7.0", "=ROUND((C3+D3*2+E3*3)/6,1)", '=IF(F3>=8,"Giỏi",IF(F3>=6.5,"Khá",IF(F3>=5,"Trung bình","Yếu")))'],
+        ["3", "Lê Hoàng Nam", "6.0", "5.5", "6.0", "=ROUND((C4+D4*2+E4*3)/6,1)", '=IF(F4>=8,"Giỏi",IF(F4>=6.5,"Khá",IF(F4>=5,"Trung bình","Yếu")))'],
+        ["", "Điểm trung bình lớp", "=AVERAGE(C2:C4)", "=AVERAGE(D2:D4)", "=AVERAGE(E2:E4)", "=AVERAGE(F2:F4)", ""],
+    ])
+    make_docx(out_dir / "Giao_An_Chuan_5512.docx", "Kế Hoạch Bài Dạy Chuẩn CV 5512", author, [
+        ("KẾ HOẠCH BÀI DẠY (CÔNG VĂN 5512/BGDĐT)", True, 16),
+        ("Trường: ............................  |  Môn: ............  |  Lớp: ......", False, 12),
+        ("TÊN BÀI HỌC: ...............................................................", True, 13),
+        ("I. MỤC TIÊU", True, 13),
+        ("1. Kiến thức: ...............................................................", False, 12),
+        ("2. Năng lực: Năng lực chung và năng lực đặc thù môn học.", False, 12),
+        ("3. Phẩm chất: Chăm chỉ, trung thực, trách nhiệm.", False, 12),
+        ("II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU", True, 13),
+        ("- Giáo viên: Kế hoạch bài dạy, máy chiếu, phiếu học tập.", False, 12),
+        ("- Học sinh: Sách giáo khoa, vở ghi, dụng cụ học tập.", False, 12),
+        ("III. TIẾN TRÌNH DẠY HỌC", True, 13),
+        ("Hoạt động 1: Khởi động (5 phút)", True, 12),
+        ("Hoạt động 2: Hình thành kiến thức mới (20 phút)", True, 12),
+        ("Hoạt động 3: Luyện tập (12 phút)", True, 12),
+        ("Hoạt động 4: Vận dụng (8 phút)", True, 12),
+    ])
+    print(f"Generated 6 Vietnamese & Teacher templates in {out_dir}")
 
 
 if __name__ == "__main__":

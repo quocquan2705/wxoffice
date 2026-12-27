@@ -46,40 +46,40 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
     return f"""
 <!-- WXOffice Microsoft 365 / Windows 11 Fluent Light Theme -->
 <style id="wxoffice-custom-theme">
-  /* 1. Unified Microsoft 365 / Windows 11 Fluent Light Palette (Start Screen + Word/Excel/PPTX) */
+  /* 1. Crisp Microsoft Office 365 / Windows 11 Fluent Light Palette (High-Contrast & Realistic) */
   :root,
   body,
   [data-theme-id="theme-light"],
   [data-theme-id="theme-classic-light"],
   [data-theme-id="theme-system"] {{
-    --background-normal: #f3f6fa !important;
+    --background-normal: #e8edf4 !important;
     --background-normal-element: #ffffff !important;
     --background-normal-element-light: #ffffff !important;
-    --background-tabbar: #edf2f7 !important;
+    --background-tabbar: #e2e8f0 !important;
     --background-action-panel: #ffffff !important;
     --background-button: #ffffff !important;
-    --background-icon-normal: #f1f5f9 !important;
+    --background-icon-normal: #edf2f7 !important;
     --background-accent-button: #185abd !important;
     --background-primary-button: #185abd !important;
     --background-primary-dialog-button: #185abd !important;
     --background-toolbar: #ffffff !important;
     --background-toolbar-additional: #f8fafc !important;
-    --background-toolbar-tab: #f3f6fa !important;
+    --background-toolbar-tab: #eef2f7 !important;
     --background-pane: #f8fafc !important;
     --background-pane-additional: #ffffff !important;
-    --background-statusbar: #f3f6fa !important;
-    --background-scroll-thumb: #cbd5e1 !important;
-    --border-color: #e2e8f0 !important;
-    --border-divider: #e2e8f0 !important;
-    --border-sidebar: #e2e8f0 !important;
-    --border-tabbar: #e2e8f0 !important;
-    --border-regular-control: #cbd5e1 !important;
+    --background-statusbar: #eef2f7 !important;
+    --background-scroll-thumb: #94a3b8 !important;
+    --border-color: #cbd5e1 !important;
+    --border-divider: #cbd5e1 !important;
+    --border-sidebar: #cbd5e1 !important;
+    --border-tabbar: #cbd5e1 !important;
+    --border-regular-control: #94a3b8 !important;
     --border-control-focus: #185abd !important;
-    --text-normal: #0f172a !important;
-    --text-secondary: #475569 !important;
-    --text-tertiary: #64748b !important;
+    --text-normal: #111827 !important;
+    --text-secondary: #374151 !important;
+    --text-tertiary: #4b5563 !important;
     --text-link: #185abd !important;
-    --icon-normal: #334155 !important;
+    --icon-normal: #1f2937 !important;
     --icon-blue: #185abd !important;
     --border-radius-list-files-item: 10px !important;
     --border-radius-sidebar-item: 8px !important;
@@ -88,48 +88,67 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
 
   body {{
     font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif !important;
-    -webkit-font-smoothing: antialiased;
+    -webkit-font-smoothing: subpixel-antialiased;
+    text-rendering: optimizeLegibility;
   }}
 
-  /* 2. Microsoft 365 Floating Rounded Ribbon & Fluent Controls inside Word/Excel/PPTX */
+  /* 2. Crisp Microsoft 365 Floating Ribbon & Sharp Icon/Button Depth */
   .toolbar {{
-    background: #f3f6fa !important;
-    border-bottom: none !important;
+    background: #eef2f7 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
   }}
   .toolbar .box-tabs {{
-    background: #f3f6fa !important;
+    background: #eef2f7 !important;
     padding-left: 8px !important;
   }}
   .toolbar .box-panels {{
     background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 9px !important;
-    margin: 0 8px 2px 8px !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    margin: 0 8px 3px 8px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
   }}
   .ribtab {{
     border-radius: 6px 6px 0 0 !important;
     font-weight: 600 !important;
+    color: #374151 !important;
     border-bottom: 2.5px solid transparent !important;
-    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
+  }}
+  .ribtab:hover {{
+    background: rgba(255, 255, 255, 0.7) !important;
+    color: #111827 !important;
   }}
   .ribtab.active {{
+    background: #ffffff !important;
     color: var(--wx-accent, #185abd) !important;
     border-bottom-color: var(--wx-accent, #185abd) !important;
   }}
   .btn-toolbar,
   .toolbar button {{
-    border-radius: 6px !important;
-    transition: background 0.12s ease !important;
+    border-radius: 5px !important;
+    color: #111827 !important;
+    transition: background 0.1s ease, box-shadow 0.1s ease !important;
+  }}
+  .toolbar__icon,
+  .toolbar__icon-big {{
+    filter: contrast(1.12) saturate(1.08);
   }}
   .btn-toolbar:hover,
   .toolbar button:hover {{
-    background: color-mix(in srgb, var(--wx-accent, #185abd) 10%, transparent) !important;
+    background: color-mix(in srgb, var(--wx-accent, #185abd) 12%, #ffffff) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wx-accent, #185abd) 28%, transparent) !important;
+  }}
+  .btn-toolbar.active,
+  .btn-toolbar.pressed {{
+    background: color-mix(in srgb, var(--wx-accent, #185abd) 18%, #ffffff) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wx-accent, #185abd) 45%, transparent) !important;
   }}
   .statusbar {{
-    background: #f3f6fa !important;
-    border-top: 1px solid #e2e8f0 !important;
-    color: #475569 !important;
+    background: #eef2f7 !important;
+    border-top: 1px solid #cbd5e1 !important;
+    color: #374151 !important;
+    font-weight: 500 !important;
   }}
 
   /* 3. Modern Fluent Start Screen Cards & Elevation */
@@ -514,20 +533,24 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
                 except Exception:
                     pass
 
-    # Bundle exclusive WX Tools plugin under its exact {GUID} folder so DesktopEditors loads it automatically
+    # Bundle exclusive WX Tools & WX Giáo Viên plugins under their exact {GUID} folders
     builder_root = branding_dir.parent
     plugins_dir = app_root / "editors" / "sdkjs-plugins"
-    wx_plugin_src = builder_root / "plugins" / "wx-tools"
-    if wx_plugin_src.exists() and plugins_dir.exists():
-        # Clean legacy non-GUID folder and remove built-in AI Tools plugin
+    if plugins_dir.exists():
         for rm_name in ("wx-tools", "{9DC93CDB-B576-4F0C-B55E-FCC9C48DD007}"):
             rm_path = plugins_dir / rm_name
             if rm_path.exists():
                 shutil.rmtree(rm_path)
-        plug_dst = plugins_dir / "{9F8A7B6C-5D4E-4F3A-8B2C-20260000WX01}"
-        if plug_dst.exists():
-            shutil.rmtree(plug_dst)
-        shutil.copytree(wx_plugin_src, plug_dst)
+        for src_name, guid_dir in [
+            ("wx-tools", "{9F8A7B6C-5D4E-4F3A-8B2C-20260000WX01}"),
+            ("wx-teacher", "{9F8A7B6C-5D4E-4F3A-8B2C-20260000WX02}"),
+        ]:
+            src_p = builder_root / "plugins" / src_name
+            if src_p.exists():
+                dst_p = plugins_dir / guid_dir
+                if dst_p.exists():
+                    shutil.rmtree(dst_p)
+                shutil.copytree(src_p, dst_p)
 
     # Rebrand Plugin Manager ({AA2EA9B6-9EC2-415F-9762-634EE8D9A95E}) display strings ("By ONLYOFFICE" -> "By WXOffice")
     pm_store = plugins_dir / "{AA2EA9B6-9EC2-415F-9762-634EE8D9A95E}" / "store"

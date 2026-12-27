@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>WX Giáo Viên</title>
+  <script type="text/javascript" src="../v1/plugins.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 11px; font-family: "Segoe UI", system-ui, sans-serif;
+      background: #eef2f7; color: #0f172a; font-size: 12.5px;
+    }
+    .hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid #cbd5e1; }
+    .hdr b { font-size: 14.5px; color: #185abd; }
+    .tag { font-size: 10.5px; background: #dbeafe; color: #1d4ed8; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px; margin-bottom: 9px; box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
+    .card h4 { margin: 0 0 7px; font-size: 12.5px; color: #0f172a; }
+    input, textarea { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-family: inherit; outline: none; margin-bottom: 6px; }
+    input:focus, textarea:focus { border-color: #185abd; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; padding: 5px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #eff6ff; border-color: #60a5fa; color: #185abd; }
+    .btn-pri { background: #185abd; border-color: #185abd; color: #fff; }
+    .btn-pri:hover { background: #1d4ed8; color: #fff; }
+    .sym-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .sym-btn { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 5px; padding: 5px 2px; font-size: 13px; cursor: pointer; text-align: center; font-weight: 600; }
+    .sym-btn:hover { background: #dbeafe; border-color: #60a5fa; color: #1d4ed8; }
+    .msg { font-size: 11.5px; color: #107c41; font-weight: 600; margin-top: 5px; min-height: 15px; }
+    .foot { text-align: center; font-size: 11px; color: #64748b; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <b>🎓 WX Giáo Viên</b>
+    <span class="tag">Miễn phí 100%</span>
+  </div>
+
+  <!-- 1. TẠO KHUNG ĐỀ THI & GIÁO ÁN CV 5512 -->
+  <div class="card">
+    <h4>1. Chèn Khung Đề Thi &amp; Giáo Án (1 click)</h4>
+    <div class="grid2">
+      <input id="tSchool" placeholder="Tên trường..." value="TRƯỜNG THPT NGUYỄN DU" />
+      <input id="tSubject" placeholder="Môn học..." value="TOÁN HỌC" />
+      <input id="tTime" placeholder="Thời gian..." value="45 phút" />
+      <input id="tCode" placeholder="Mã đề..." value="101" />
+    </div>
+    <div class="row">
+      <button class="btn btn-pri" id="btnExamHdr">📝 Chèn Khung Đề Thi</button>
+      <button class="btn" id="btnScoreBox">📊 Khung Điểm &amp; Lời phê</button>
+      <button class="btn" id="btnCV5512">📘 Chèn Giáo Án CV 5512</button>
+    </div>
+  </div>
+
+  <!-- 2. TRỘN ĐỀ TRẮC NGHIỆM TỰ ĐỘNG + BẢNG ĐÁP ÁN -->
+  <div class="card">
+    <h4>2. Trộn Đề Trắc Nghiệm + Tự tạo Đáp Án</h4>
+    <textarea id="quizInput" rows="5" placeholder="Dán câu hỏi (đặt dấu * trước đáp án đúng):
+Câu 1: Thủ đô Việt Nam là?
+A. Đà Nẵng
+*B. Hà Nội
+C. Huế
+D. Cần Thơ"></textarea>
+    <div class="row">
+      <button class="btn btn-pri" id="btnShuffleQuiz">🔀 Trộn &amp; Chèn Đề + Đáp Án</button>
+    </div>
+    <div class="msg" id="quizMsg"></div>
+  </div>
+
+  <!-- 3. BẢNG KÝ HIỆU TOÁN - LÝ - HÓA NHANH -->
+  <div class="card">
+    <h4>3. Chèn nhanh Ký hiệu Toán – Lý – Hóa</h4>
+    <div class="sym-grid" id="symGrid"></div>
+  </div>
+
+  <div class="foot">WXOffice Giáo Viên • QuoccQuann • Zalo: 0773028365</div>
+  <script src="plugin.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "name": "WX Giáo Viên",
+  "nameLocale": {
+    "vi": "WX Giáo Viên",
+    "en": "WX Teacher"
+  },
+  "offered": "QuoccQuann • Zalo: 0773028365",
+  "guid": "asc.{9F8A7B6C-5D4E-4F3A-8B2C-20260000WX02}",
+  "version": "2.5.0",
+  "baseUrl": "",
+  "variations": [
+    {
+      "description": "Bộ công cụ miễn phí cho giáo viên VN: Tạo khung Đề thi, Trộn đề trắc nghiệm + Đáp án, Giáo án CV 5512, Ký hiệu Toán-Lý-Hóa.",
+      "descriptionLocale": {
+        "vi": "Bộ công cụ miễn phí cho giáo viên VN: Tạo khung Đề thi, Trộn đề trắc nghiệm + Đáp án, Giáo án CV 5512, Ký hiệu Toán-Lý-Hóa.",
+        "en": "Teacher toolkit: Exam builder, Quiz shuffler, Lesson plan 5512, Math/Science symbols."
+      },
+      "url": "index.html",
+      "icons": ["icon.png", "icon.png"],
+      "icons2": [
+        {
+          "style": "light",
+          "100%": { "normal": "icon.png" },
+          "125%": { "normal": "icon.png" },
+          "150%": { "normal": "icon.png" },
+          "175%": { "normal": "icon.png" },
+          "200%": { "normal": "icon.png" }
+        },
+        {
+          "style": "dark",
+          "100%": { "normal": "icon.png" },
+          "125%": { "normal": "icon.png" },
+          "150%": { "normal": "icon.png" },
+          "175%": { "normal": "icon.png" },
+          "200%": { "normal": "icon.png" }
+        }
+      ],
+      "isViewer": false,
+      "EditorsSupport": ["word", "cell", "slide"],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "initDataType": "text",
+      "initData": "",
+      "buttons": []
+    }
+  ]
+}
