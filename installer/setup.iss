@@ -56,13 +56,14 @@ Name: "{group}\Gỡ cài đặt {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\DesktopEditors.exe"; IconFilename: "{app}\wxoffice.ico"; Tasks: desktopicon
 
 [Registry]
-; Real Qt QSettings appdata (username=QuoccQuann, langid=vi-VN, uitheme=theme-light, useai=false, autoupdatemode=none)
+; Real Qt QSettings key is HKCU\Software\WXOffice (username=QuoccQuann, langid=vi-VN, uitheme=theme-light, useai=false, autoupdatemode=none)
+Root: HKCU; Subkey: "Software\WXOffice"; ValueType: string; ValueName: "locale"; ValueData: "vi-VN"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\WXOffice"; ValueType: string; ValueName: "titlebar"; ValueData: "custom"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\WXOffice"; ValueType: string; ValueName: "UITheme"; ValueData: "theme-light"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\WXOffice"; ValueType: string; ValueName: "autoUpdateMode"; ValueData: "none"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\WXOffice"; ValueType: string; ValueName: "appdata"; ValueData: "@ByteArray(eyJ1c2VybmFtZSI6IlF1b2NjUXVhbm4iLCJsYW5naWQiOiJ2aS1WTiIsInVpdGhlbWUiOiJ0aGVtZS1saWdodCIsImVkaXRvcndpbmRvd21vZGUiOmZhbHNlLCJzcGVsbGNoZWNrZGV0ZWN0IjoiYXV0byIsInVzZWdwdSI6dHJ1ZSwidXNlYWkiOmZhbHNlLCJyZXN0YXJ0IjpmYWxzZSwiY291bnRyeSI6InZuIiwidWlzY2FsaW5nIjoiMCIsImF1dG91cGRhdGVtb2RlIjoibm9uZSJ9)"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\WXOffice\DesktopEditors"; ValueType: string; ValueName: "locale"; ValueData: "vi-VN"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\WXOffice\DesktopEditors"; ValueType: string; ValueName: "titlebar"; ValueData: "custom"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\WXOffice\DesktopEditors"; ValueType: string; ValueName: "autoUpdateMode"; ValueData: "none"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\WXOffice\DesktopEditors"; ValueType: string; ValueName: "appdata"; ValueData: "@ByteArray(eyJ1c2VybmFtZSI6IlF1b2NjUXVhbm4iLCJsYW5naWQiOiJ2aS1WTiIsInVpdGhlbWUiOiJ0aGVtZS1saWdodCIsImVkaXRvcndpbmRvd21vZGUiOmZhbHNlLCJzcGVsbGNoZWNrZGV0ZWN0IjoiYXV0byIsInVzZWdwdSI6dHJ1ZSwidXNlYWkiOmZhbHNlLCJyZXN0YXJ0IjpmYWxzZSwiY291bnRyeSI6InZuIiwidWlzY2FsaW5nIjoiMCIsImF1dG91cGRhdGVtb2RlIjoibm9uZSJ9)"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "locale"; ValueData: "vi-VN"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\ONLYOFFICE\DesktopEditors"; ValueType: string; ValueName: "appdata"; ValueData: "@ByteArray(eyJ1c2VybmFtZSI6IlF1b2NjUXVhbm4iLCJsYW5naWQiOiJ2aS1WTiIsInVpdGhlbWUiOiJ0aGVtZS1saWdodCIsImVkaXRvcndpbmRvd21vZGUiOmZhbHNlLCJzcGVsbGNoZWNrZGV0ZWN0IjoiYXV0byIsInVzZWdwdSI6dHJ1ZSwidXNlYWkiOmZhbHNlLCJyZXN0YXJ0IjpmYWxzZSwiY291bnRyeSI6InZuIiwidWlzY2FsaW5nIjoiMCIsImF1dG91cGRhdGVtb2RlIjoibm9uZSJ9)"; Flags: uninsdeletevalue
 
 ; Optional HKCU File Associations (.docx, .xlsx, .pptx, .pdf) — works without Admin rights
 Root: HKCU; Subkey: "Software\Classes\.docx"; ValueType: string; ValueName: ""; ValueData: "WXOffice.Document"; Flags: uninsdeletevalue; Tasks: assocfiles

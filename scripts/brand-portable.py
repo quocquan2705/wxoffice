@@ -86,10 +86,10 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
     --border-radius-sidebar-item-icon: 8px !important;
   }}
 
-  body {{
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif !important;
-    -webkit-font-smoothing: subpixel-antialiased;
-    text-rendering: optimizeLegibility;
+  body, button, input, select, .ribtab, .btn-toolbar, .statusbar {{
+    font-family: "Segoe UI", "Roboto", Arial, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
+    font-feature-settings: "kern" 1 !important;
   }}
 
   /* 2. Crisp Microsoft 365 Floating Ribbon & Sharp Icon/Button Depth */
@@ -129,10 +129,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
     border-radius: 5px !important;
     color: #111827 !important;
     transition: background 0.1s ease, box-shadow 0.1s ease !important;
-  }}
-  .toolbar__icon,
-  .toolbar__icon-big {{
-    filter: contrast(1.12) saturate(1.08);
   }}
   .btn-toolbar:hover,
   .toolbar button:hover {{
