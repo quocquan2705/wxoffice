@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Deep-brand ONLYOFFICE Desktop Editors portable package to WXOffice:
-- Unified Midnight Slate + Blue/Pink Dark Mode theme matching the 3D WX logo
-- Removes AI Chat, AI Tools, Cloud panels, and Update button
-- Replaces About dialog (name, copyright, 3D WX logo) dynamically via MutationObserver
-- Replaces locale strings, SVG/PNG logos, and root app.ico
+"""Deep-brand ONLYOFFICE Desktop Editors into WXOffice:
+- Microsoft 365 / Windows 11 Fluent Light UI for BOTH Start Screen AND Word/Excel/PowerPoint Editors
+- Floating rounded Fluent Ribbon cards, soft shadows, clean typography, crisp contrast
+- Removes AI Chat, AI Tools, Cloud panels, and Auto-Update prompts
+- Replaces About dialog, locale strings, logos, high-DPI tab PNGs, and Taskbar title
 """
 import argparse
 import base64
@@ -44,40 +44,107 @@ def walk_json_values(obj, brand: str, author: str, contact: str):
 def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> str:
     logo_data_uri = f"data:image/png;base64,{logo_b64}" if logo_b64 else ""
     return f"""
-<!-- WXOffice Unified Modern Dark Theme, No AI/Cloud, Custom About & Contact -->
+<!-- WXOffice Microsoft 365 / Windows 11 Fluent Light Theme -->
 <style id="wxoffice-custom-theme">
-  /* 1. Unified WXOffice Midnight Slate + Electric Blue / Rose Pink palette */
+  /* 1. Unified Microsoft 365 / Windows 11 Fluent Light Palette (Start Screen + Word/Excel/PPTX) */
   :root,
   body,
-  [data-theme-id="theme-dark"],
-  [data-theme-id="theme-contrast-dark"],
+  [data-theme-id="theme-light"],
   [data-theme-id="theme-classic-light"],
-  [data-theme-id="theme-light"] {{
-    --background-normal: #0f172a !important;
-    --background-normal-element: #162033 !important;
-    --background-normal-element-light: #1e293b !important;
-    --background-tabbar: #0b1120 !important;
-    --background-action-panel: #162033 !important;
-    --background-button: #1e293b !important;
-    --background-icon-normal: #1e293b !important;
-    --background-accent-button: #2563eb !important;
-    --background-primary-button: #2563eb !important;
-    --background-scroll-thumb: #334155 !important;
-    --border-color: #293548 !important;
-    --border-divider: #243044 !important;
-    --border-sidebar: #1e293b !important;
-    --border-tabbar: #1e293b !important;
-    --border-regular-control: #334155 !important;
-    --border-control-focus: #ec4899 !important;
-    --text-normal: #f1f5f9 !important;
-    --text-secondary: #94a3b8 !important;
+  [data-theme-id="theme-system"] {{
+    --background-normal: #f3f6fa !important;
+    --background-normal-element: #ffffff !important;
+    --background-normal-element-light: #ffffff !important;
+    --background-tabbar: #edf2f7 !important;
+    --background-action-panel: #ffffff !important;
+    --background-button: #ffffff !important;
+    --background-icon-normal: #f1f5f9 !important;
+    --background-accent-button: #185abd !important;
+    --background-primary-button: #185abd !important;
+    --background-primary-dialog-button: #185abd !important;
+    --background-toolbar: #ffffff !important;
+    --background-toolbar-additional: #f8fafc !important;
+    --background-toolbar-tab: #f3f6fa !important;
+    --background-pane: #f8fafc !important;
+    --background-pane-additional: #ffffff !important;
+    --background-statusbar: #f3f6fa !important;
+    --background-scroll-thumb: #cbd5e1 !important;
+    --border-color: #e2e8f0 !important;
+    --border-divider: #e2e8f0 !important;
+    --border-sidebar: #e2e8f0 !important;
+    --border-tabbar: #e2e8f0 !important;
+    --border-regular-control: #cbd5e1 !important;
+    --border-control-focus: #185abd !important;
+    --text-normal: #0f172a !important;
+    --text-secondary: #475569 !important;
     --text-tertiary: #64748b !important;
-    --text-link: #60a5fa !important;
-    --icon-normal: #cbd5e1 !important;
-    --icon-blue: #38bdf8 !important;
+    --text-link: #185abd !important;
+    --icon-normal: #334155 !important;
+    --icon-blue: #185abd !important;
+    --border-radius-list-files-item: 10px !important;
+    --border-radius-sidebar-item: 8px !important;
+    --border-radius-sidebar-item-icon: 8px !important;
   }}
 
-  /* 2. Remove AI Chat, AI Tools, Clouds, Promos & Auto-Update button */
+  body {{
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+  }}
+
+  /* 2. Microsoft 365 Floating Rounded Ribbon & Fluent Controls inside Word/Excel/PPTX */
+  .toolbar {{
+    background: #f3f6fa !important;
+    border-bottom: none !important;
+  }}
+  .toolbar .box-tabs {{
+    background: #f3f6fa !important;
+    padding-left: 8px !important;
+  }}
+  .toolbar .box-panels {{
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    margin: 3px 10px 6px 10px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  }}
+  .ribtab {{
+    border-radius: 6px 6px 0 0 !important;
+    font-weight: 600 !important;
+    transition: background 0.14s ease, color 0.14s ease !important;
+  }}
+  .ribtab.active {{
+    color: #185abd !important;
+  }}
+  .btn-toolbar,
+  .toolbar button {{
+    border-radius: 6px !important;
+    transition: background 0.12s ease !important;
+  }}
+  .btn-toolbar:hover,
+  .toolbar button:hover {{
+    background: #eff6ff !important;
+  }}
+  .statusbar {{
+    background: #f3f6fa !important;
+    border-top: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+  }}
+
+  /* 3. Modern Fluent Start Screen Cards & Elevation */
+  [class*="card"],
+  [class*="template-item"],
+  [class*="create-item"] {{
+    border-radius: 12px !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+  }}
+  [class*="card"]:hover,
+  [class*="create-item"]:hover {{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+    border-color: #93c5fd !important;
+  }}
+
+  /* 4. Remove AI Chat, AI Tools, Clouds, Promos & Auto-Update clutter */
   a[href="/aichat"],
   a[href="/aitools"],
   a[href="/clouds"],
@@ -97,21 +164,12 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   .update-action-row,
   .about-links {{ display: none !important; }}
 
-  /* Hide menu items that contain AI Chat icon */
   *:has(> svg > use[href="#aichat"]),
   *:has(> svg > use[href="#aichat20"]),
   *:has(> svg > use[href="#aitools"]),
   *:has(> svg > use[href="#cloud"]) {{ display: none !important; }}
 
-  /* 3. Unified Accent Buttons & Active States */
-  button.primary,
-  .btn-primary {{
-    background: linear-gradient(135deg, #2563eb, #db2777) !important;
-    border: none !important;
-    color: #ffffff !important;
-  }}
-
-  /* 4. Sleek Author Contact Pill (matches Midnight Slate + Blue/Pink theme) */
+  /* 5. Clean Fluent Light Author Contact Badge (Start Screen only) */
   .wxoffice-contact-badge {{
     position: fixed;
     right: 16px;
@@ -119,17 +177,17 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
     z-index: 99999;
     padding: 6px 14px;
     border-radius: 999px;
-    font-family: "Segoe UI", system-ui, sans-serif;
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #e2e8f0;
-    background: rgba(22, 32, 51, 0.94);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    color: #334155;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     pointer-events: none;
   }}
   .wxoffice-contact-badge b {{
-    background: linear-gradient(90deg, #60a5fa, #f472b6);
+    background: linear-gradient(90deg, #185abd, #ec4899);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }}
@@ -142,7 +200,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
   var LOGO_URI = {json.dumps(logo_data_uri)};
 
   function patchDom() {{
-    // Hide AI & Cloud nav items even if router uses hash/dynamic href
     document.querySelectorAll('a, button, [role="menuitem"]').forEach(function (el) {{
       var txt = (el.textContent || "").trim();
       if (/^(Trò chuyện AI|AI Chat|AI Tools|Đám mây|Clouds|Kết nối với đám mây)$/i.test(txt)) {{
@@ -150,7 +207,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
       }}
     }});
 
-    // Patch About Dialog dynamically
     document.querySelectorAll(".about-appname").forEach(function (el) {{
       if (el.textContent !== BRAND) el.textContent = BRAND;
     }});
@@ -172,7 +228,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
       }});
     }});
 
-    // Replace About 3-layer SVG logo with approved 3D WX transparent logo
     if (LOGO_URI) {{
       document.querySelectorAll("svg.ver-logo").forEach(function (svg) {{
         if (svg.dataset.wxPatched) return;
@@ -185,7 +240,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
       }});
     }}
 
-    // Add sleek contact badge on Start Screen only (not inside editor iframes)
     if (!document.getElementById("wxoffice-contact-badge") && document.body) {{
       var isEditor = /documenteditor|spreadsheeteditor|presentationeditor|pdfeditor/i.test(location.href);
       if (!isEditor) {{
@@ -209,7 +263,6 @@ def build_ui_injection(brand: str, author: str, contact: str, logo_b64: str) -> 
 """
 
 
-# Tiny 5x7 crisp bitmap font for generating ultra-compact (<450B) indexed PNGs matching exact Qt resource sizes
 _FONT5X7 = {
     "W": ["10001","10001","10001","10101","10101","11011","10001"],
     "X": ["10001","10001","01010","00100","01010","10001","10001"],
@@ -222,12 +275,11 @@ _FONT5X7 = {
 }
 
 
-def make_compact_wx_png(w: int, h: int, dark_bg: bool, target_len: int) -> bytes | None:
-    """Create a crisp 4-color transparent indexed PNG ('WXOFFICE' with blue W, pink X) padded to target_len."""
-    # Palette: 0=transparent, 1=blue W (#3B82F6), 2=pink X (#EC4899), 3=crisp high-contrast text
-    # Use #38BDF8 (sky blue) or #94A3B8 / #F8FAFC so it stays readable on BOTH dark and light bars
-    txt_rgb = (248, 250, 252) if dark_bg else (30, 41, 59)
-    plte = bytes([0, 0, 0, 59, 130, 246, 236, 72, 153, *txt_rgb])
+def make_compact_wx_png(w: int, h: int, target_len: int) -> bytes | None:
+    """Create a crisp 4-color transparent indexed PNG ('WXOFFICE': blue W, pink X, rich slate OFFICE)
+    clearly readable on Light Fluent titlebar (and still visible on gray/dark bars)."""
+    # Palette: 0=transparent, 1=deep royal blue W (#1D4ED8), 2=deep magenta pink X (#DB2777), 3=crisp slate-blue OFFICE (#334155)
+    plte = bytes([0, 0, 0, 29, 78, 216, 219, 39, 119, 51, 65, 85])
     trns = bytes([0, 255, 255, 255])
 
     grid = [bytearray(w) for _ in range(h)]
@@ -269,53 +321,39 @@ def make_compact_wx_png(w: int, h: int, dark_bg: bool, target_len: int) -> bytes
     if len(base_png) == target_len:
         return base_png
     pad_needed = target_len - len(base_png)
-    if pad_needed >= 12:
-        # Insert valid harmless tEXt chunk of exact padding length before IEND
-        txt_chunk = chunk(b"tEXt", b"wx\x00" + b" " * (pad_needed - 15)) if pad_needed >= 15 else b""
-        if txt_chunk:
-            return base_png[:-12] + txt_chunk + iend
-    # Trailing zero-padding after IEND is ignored by libpng/Qt
+    if pad_needed >= 15:
+        txt_chunk = chunk(b"tEXt", b"wx\x00" + b" " * (pad_needed - 15))
+        return base_png[:-12] + txt_chunk + iend
     return base_png + b"\x00" * pad_needed
 
 
 def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
-    """In-place same-byte-length replacement of ONLYOFFICE tab SVGs, high-DPI tab PNGs, and window title in editors.exe."""
     exe = app_root / "editors.exe"
     if not exe.exists():
         return 0
     data = bytearray(exe.read_bytes())
     patched = 0
 
-    # 1. Patch 85x20 SVG tab logos
     for m in re.finditer(rb'<svg[^>]{0,160}viewBox="0 0 85 20"[^>]*>.*?</svg>', data, re.DOTALL):
         orig = m.group(0)
         is_dark = b'fill="#fff"' in orig or b'fill="#FFF"' in orig
         text_fill = "#F8FAFC" if is_dark else "#1E293B"
         suffix = brand[2:] if brand.upper().startswith("WX") else brand
-        if brand.upper().startswith("WX"):
-            new_svg = (
-                f'<svg xmlns="http://www.w3.org/2000/svg" width="85" height="20" viewBox="0 0 85 20">'
-                f'<text x="2" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="900" fill="#3B82F6">W</text>'
-                f'<text x="16" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="900" fill="#EC4899">X</text>'
-                f'<text x="27" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="700" fill="{text_fill}">{suffix}</text>'
-                f'</svg>'
-            ).encode("utf-8")
-        else:
-            new_svg = (
-                f'<svg xmlns="http://www.w3.org/2000/svg" width="85" height="20" viewBox="0 0 85 20">'
-                f'<text x="4" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="800" fill="{text_fill}">{brand}</text>'
-                f'</svg>'
-            ).encode("utf-8")
+        new_svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="85" height="20" viewBox="0 0 85 20">'
+            f'<text x="2" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="900" fill="#1D4ED8">W</text>'
+            f'<text x="16" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="900" fill="#DB2777">X</text>'
+            f'<text x="27" y="15" font-family="Segoe UI,Arial,sans-serif" font-size="13.5" font-weight="700" fill="{text_fill}">{suffix}</text>'
+            f'</svg>'
+        ).encode("utf-8")
         if len(new_svg) <= len(orig):
             pad = len(orig) - len(new_svg)
             data[m.start():m.end()] = new_svg[:-6] + (b" " * pad) + b"</svg>"
             patched += 1
 
-    # 2. Patch high-DPI tab logo PNGs (85x20, 106x25, 128x30, 149x35)
     tab_dims = {(85, 20), (106, 25), (128, 30), (149, 35)}
     sig = b"\x89PNG\r\n\x1a\n"
     pos = 0
-    seen_dims = {}
     while True:
         i = data.find(sig, pos)
         if i == -1:
@@ -325,17 +363,12 @@ def patch_editors_exe_logos(app_root: pathlib.Path, brand: str) -> int:
         if iend != -1 and (w, h) in tab_dims:
             end = iend + 8
             orig_len = end - i
-            seen_dims[(w, h)] = seen_dims.get((w, h), 0) + 1
-            # Alternate light (#1E293B) and dark (#F8FAFC) text across the 2 variants per DPI size,
-            # or use crisp indigo-blue (#60A5FA) readable on both dark & light titlebars
-            is_dark_variant = (seen_dims[(w, h)] % 2 == 0)
-            repl = make_compact_wx_png(w, h, dark_bg=is_dark_variant, target_len=orig_len)
+            repl = make_compact_wx_png(w, h, target_len=orig_len)
             if repl and len(repl) == orig_len:
                 data[i:end] = repl
                 patched += 1
         pos = i + 8
 
-    # 3. Patch standalone UTF-16LE & ASCII display title "ONLYOFFICE" (never touching Registry org name)
     win_needle = b"\x00\x00" + "ONLYOFFICE".encode("utf-16le") + b"\x00\x00"
     repl_title = brand[:10].encode("utf-16le")
     repl_padded = b"\x00\x00" + repl_title + b"\x00" * (20 - len(repl_title)) + b"\x00\x00"
@@ -379,14 +412,12 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
     logo_b64 = base64.b64encode(logo_png.read_bytes()).decode("ascii") if logo_png.exists() else ""
     injection = build_ui_injection(brand, author, contact, logo_b64)
 
-    # 0. Replace root app.ico if present
     if logo_ico.exists():
         for ico_name in ("app.ico", "wxoffice.ico"):
             target_ico = app_root / ico_name
             if ico_name == "wxoffice.ico" or target_ico.exists():
                 shutil.copyfile(logo_ico, target_ico)
 
-    # 1. Patch locale/translation JSON files safely (values only)
     for f in app_root.rglob("*.json"):
         low_parts = [p.lower() for p in f.parts]
         is_locale = any(k in low_parts for k in ("locale", "locales", "translations", "lang", "langs"))
@@ -403,7 +434,6 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
         f.write_text(json.dumps(updated_data, ensure_ascii=False), encoding="utf-8")
         json_patched += 1
 
-    # 2. Patch HTML files (strip any previous WXOffice injection first so re-running is idempotent!)
     for f in app_root.rglob("*.html"):
         try:
             raw = f.read_text(encoding="utf-8")
@@ -424,7 +454,6 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
             f.write_text(updated, encoding="utf-8")
             html_patched += 1
 
-    # 3. Replace visible brand logo SVGs & PNGs
     skip_words = ("cloud", "nextcloud", "owncloud", "seafile", "dropbox", "google", "box", "moodle", "kdrive", "zotero", "mendeley")
     if logo_svg.exists():
         for f in app_root.rglob("*.svg"):
@@ -447,7 +476,7 @@ def brand_portable(stage_dir: pathlib.Path, brand: str, author: str, contact: st
 
     print(
         f"Deep-branded {app_root} -> '{brand}' / '{contact}': "
-        f"{json_patched} JSON locales, {html_patched} HTML, {logo_patched} logos, {exe_svg_patched} EXE tab SVGs updated."
+        f"{json_patched} JSON locales, {html_patched} HTML, {logo_patched} logos, {exe_svg_patched} EXE resources updated."
     )
     return app_root
 
